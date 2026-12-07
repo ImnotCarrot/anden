@@ -200,6 +200,24 @@ Estados: **Propuesta** (pendiente de confirmar) · **Aceptada** · **Sustituida*
   - si la consulta de horarios falla, se sigue sirviendo el estado anterior;
   - un tren que no está en los horarios importados se muestra igualmente, sin línea ni hora prevista, con el núcleo sacado de su `trip_id`.
 
+## D-017 · Retrasos por parada y panel de salidas
+- **Fecha:** 2026-12-07 · **Estado:** Aceptada
+- **Contexto:** el recorrido de un tren y el panel de una estación necesitan la hora estimada en cada parada, pero Renfe solo predice la **próxima** parada de cada tren (más un retraso global del viaje) y no dice a qué hora salió de las anteriores.
+- **Opciones:**
+  - Mostrar el retraso solo en la próxima parada.
+  - **Aplicar ese retraso a todas las paradas siguientes**.
+  - Estimar cómo se recupera o se acumula el retraso (modelo propio).
+- **Decisión:**
+  - El retraso de la próxima parada (o, si no hay, el del viaje) se aplica a esa parada y a las siguientes. Es lo que hacen los paneles de las propias estaciones y no inventa datos.
+  - Las paradas ya pasadas se marcan como `passed` y **no llevan retraso**: el feed no dice cuándo salió el tren, y poner uno sería desnaturalizar la información (condición de Renfe Data).
+  - Para saber qué paradas se han pasado, se usa la posición del tren. Si no hay, la parada que predice el `TripUpdate`, y si tampoco, el reloj.
+  - El panel de salidas busca desde 2 h antes hasta 3 h después, **ordena por hora estimada** y quita los trenes cuya hora estimada ya pasó: un tren con retraso sigue en el panel hasta que sale. Los cancelados se muestran hasta su hora prevista.
+  - Un retraso `null` significa «Renfe no informa todavía» (normalmente, trenes que aún no han salido), distinto de `0` («en hora»).
+  - El #17 se reparte en dos PRs: viajes y salidas, por un lado, e incidencias, por otro, para mantener cada uno revisable (D-002).
+- **Consecuencias:**
+  - la hora estimada de las paradas lejanas es optimista o pesimista según el tren recupere o pierda tiempo; la web lo presentará como estimación;
+  - el histórico de puntualidad (fase 4) no usa estas estimaciones, sino los retrasos observados al pasar por cada parada.
+
 ---
 
 ## Anexo A · Disponibilidad de datos abiertos de transporte (verificado 2026-12-07)

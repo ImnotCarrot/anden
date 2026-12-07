@@ -36,6 +36,7 @@ Regla: antes de usar o reactivar una fuente, **se hace una petición real**, se 
   - Estados de los trenes: `STOPPED_AT`, `INCOMING_AT` e `IN_TRANSIT_TO`. Algunas etiquetas llevan la vía (`C5-23731-PLATF.(5)`).
   - Las `stopTimeUpdate` solo traen `arrival` (retraso y hora), sin `stop_sequence` ni `departure`.
   - Los avisos solo rellenan `descriptionText` (en español), con un periodo sin fin. Solo uno indica efecto (`MODIFIED_SERVICE`); ninguno, causa.
+- **Retrasos negativos**: el feed también da adelantos (`delay: -120` en un C3 en Madrid-Atocha, 2026-12-07 a las 18:44). Se muestran tal cual, sin redondear a 0.
 
 ### Núcleos (prefijo de `route_id`, confirmado el 2026-12-07)
 El GTFS no trae los nombres. Se asignaron por las cabeceras de las rutas de cada prefijo y se cargan en la tabla `nucleo` (migración `V2__nucleos.sql`).
