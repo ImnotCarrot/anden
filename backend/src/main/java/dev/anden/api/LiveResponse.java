@@ -4,7 +4,6 @@ import dev.anden.live.LiveState;
 import dev.anden.live.LiveTrain;
 import java.time.Instant;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Trains in service, as sent by {@code /api/live} and by each event of {@code /api/live/stream}.
@@ -34,7 +33,7 @@ record LiveResponse(
   record TrainResponse(
       String tripId,
       String nucleo,
-      Line line,
+      LineResponse line,
       String destination,
       Vehicle vehicle,
       double lat,
@@ -51,9 +50,7 @@ record LiveResponse(
       return new TrainResponse(
           t.tripId(),
           t.nucleoId(),
-          t.routeId() == null
-              ? null
-              : new Line(t.routeId(), t.line(), hex(t.color()), hex(t.textColor())),
+          LineResponse.of(t.routeId(), t.line(), t.color(), t.textColor()),
           t.destination(),
           new Vehicle(t.vehicleId(), t.label()),
           t.latitude(),
@@ -74,16 +71,7 @@ record LiveResponse(
         case IN_TRANSIT_TO -> "in_transit";
       };
     }
-
-    private static String hex(String color) {
-      return color == null ? null : "#" + color.toUpperCase(Locale.ROOT);
-    }
   }
-
-  /**
-   * @param name short name, e.g. "C1"
-   */
-  record Line(String id, String name, String color, String textColor) {}
 
   /**
    * @param label line and train number as Renfe shows it, e.g. "C2-84929"
