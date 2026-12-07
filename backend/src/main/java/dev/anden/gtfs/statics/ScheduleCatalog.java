@@ -3,6 +3,7 @@ package dev.anden.gtfs.statics;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -158,6 +159,159 @@ public class ScheduleCatalog {
         .list();
     return contexts;
   }
+
+  /** A stop by id, with the núcleos that serve it; empty if it is not served in the window. */
+  public Optional<Stop> stop(String stopId) {
+    return stops(null).stream().filter(s -> s.id().equals(stopId)).findFirst();
+  }
+
+  /**
+   * A trip and all its stops in order. When the id exists on several service dates, the one closest
+   * to {@code today} is returned.
+   */
+  public Optional<TripSchedule> trip(String tripId, LocalDate today) {
+    List<TripRow> rows =
+        jdbc.sql(
+                """
+                WITH t AS (
+                  SELECT trip_id, service_date, route_id, headsign FROM trip
+                  WHERE trip_id = :trip
+                  ORDER BY abs(service_date - CAST(:today AS date)) LIMIT 1
+                )
+                SELECT t.trip_id, t.service_date, r.route_id, r.nucleo_id, r.short_name, r.color,
+                       r.text_color, t.headsign, st.stop_sequence, st.stop_id, s.name,
+                       st.arrival_at, st.departure_at
+                FROM t
+                JOIN route r USING (route_id)
+                JOIN stop_time st ON st.trip_id = t.trip_id AND st.service_date = t.service_date
+                JOIN stop s ON s.stop_id = st.stop_id
+                ORDER BY st.stop_sequence
+                """)
+            .param("trip", tripId)
+            .param("today", today)
+            .query((rs, n) ->
+                new TripRow(
+                    new TripSchedule(
+                        rs.getString("trip_id"),
+                        rs.getObject("service_date", LocalDate.class),
+                        rs.getString("route_id"),
+                        rs.getString("nucleo_id"),
+                        rs.getString("short_name"),
+                        rs.getString("color"),
+                        rs.getString("text_color"),
+                        rs.getString("headsign"),
+                        List.of()),
+                    new ScheduledStop(
+                        rs.getInt("stop_sequence"),
+                        rs.getString("stop_id"),
+                        rs.getString("name"),
+                        instant(rs.getObject("arrival_at", OffsetDateTime.class)),
+                        instant(rs.getObject("departure_at", OffsetDateTime.class)))))
+            .list();
+    if (rows.isEmpty()) {
+      return Optional.empty();
+    }
+    TripSchedule h = rows.getFirst().trip();
+    List<ScheduledStop> stops = rows.stream().map(TripRow::stop).toList();
+    return Optional.of(
+        new TripSchedule(
+            h.tripId(),
+            h.serviceDate(),
+            h.routeId(),
+            h.nucleoId(),
+            h.line(),
+            h.color(),
+            h.textColor(),
+            h.destination() != null ? h.destination() : stops.getLast().name(),
+            stops));
+  }
+
+  /** One row of {@link #trip}: the trip columns repeat on every stop. */
+  private record TripRow(TripSchedule trip, ScheduledStop stop) {}
+
+  /**
+   * Scheduled departures from a stop between {@code from} (inclusive) and {@code to} (exclusive),
+   * by departure time. A trip's last stop is not a departure and is left out.
+   */
+  public List<ScheduledDeparture> departures(String stopId, Instant from, Instant to) {
+    return jdbc.sql(
+            """
+            SELECT st.trip_id, st.service_date, st.stop_sequence, st.departure_at,
+                   r.route_id, r.nucleo_id, r.short_name, r.color, r.text_color,
+                   coalesce(t.headsign, last_stop.name) AS destination
+            FROM stop_time st
+            JOIN trip t ON t.trip_id = st.trip_id AND t.service_date = st.service_date
+            JOIN route r ON r.route_id = t.route_id
+            JOIN LATERAL (
+              SELECT ls.stop_id, ls.stop_sequence FROM stop_time ls
+              WHERE ls.trip_id = st.trip_id AND ls.service_date = st.service_date
+              ORDER BY ls.stop_sequence DESC LIMIT 1
+            ) ls ON true
+            JOIN stop last_stop ON last_stop.stop_id = ls.stop_id
+            WHERE st.stop_id = :stop
+              AND st.departure_at >= :from AND st.departure_at < :to
+              AND st.stop_sequence < ls.stop_sequence
+            ORDER BY st.departure_at, st.trip_id
+            """)
+        .param("stop", stopId)
+        .param("from", OffsetDateTime.ofInstant(from, ZoneOffset.UTC))
+        .param("to", OffsetDateTime.ofInstant(to, ZoneOffset.UTC))
+        .query((rs, n) ->
+            new ScheduledDeparture(
+                rs.getString("trip_id"),
+                rs.getObject("service_date", LocalDate.class),
+                rs.getInt("stop_sequence"),
+                instant(rs.getObject("departure_at", OffsetDateTime.class)),
+                rs.getString("route_id"),
+                rs.getString("nucleo_id"),
+                rs.getString("short_name"),
+                rs.getString("color"),
+                rs.getString("text_color"),
+                rs.getString("destination")))
+        .list();
+  }
+
+  private static Instant instant(OffsetDateTime value) {
+    return value == null ? null : value.toInstant();
+  }
+
+  /**
+   * @param destination headsign, or the name of the last stop
+   * @param stops in stop sequence order
+   */
+  public record TripSchedule(
+      String tripId,
+      LocalDate serviceDate,
+      String routeId,
+      String nucleoId,
+      String line,
+      String color,
+      String textColor,
+      String destination,
+      List<ScheduledStop> stops) {
+
+    public TripSchedule {
+      stops = List.copyOf(stops);
+    }
+  }
+
+  public record ScheduledStop(
+      int sequence, String stopId, String name, Instant arrivalAt, Instant departureAt) {}
+
+  /**
+   * @param sequence stop sequence of the departure stop within the trip
+   */
+  public record ScheduledDeparture(
+      String tripId,
+      LocalDate serviceDate,
+      int sequence,
+      Instant departureAt,
+      String routeId,
+      String nucleoId,
+      String line,
+      String color,
+      String textColor,
+      String destination) {}
 
   private static final String SEPARATOR = ",";
 
