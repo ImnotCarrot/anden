@@ -4,8 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.anden.TestcontainersConfiguration;
 import dev.anden.gtfs.statics.ScheduleCatalog.Nucleo;
+import dev.anden.gtfs.statics.ScheduleCatalog.TripContext;
+import dev.anden.gtfs.statics.ScheduleCatalog.TripStop;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -60,6 +64,36 @@ class ScheduleCatalogIT {
           assertThat(s.nucleos()).containsExactly("41");
         });
     assertThat(catalog.stops("10")).isEmpty();
+  }
+
+  @Test
+  void givesTheScheduleContextOfLiveTrains() {
+    TripStop c2 = new TripStop("4141M84929C2", "06006");
+    TripStop c2Unknown = new TripStop("4141M84929C2", "99999");
+    TripStop c1NoStop = new TripStop("4142X24700C1", null);
+    TripStop missing = new TripStop("1040L00000C1", "18000");
+
+    var contexts =
+        catalog.tripContexts(List.of(c2, c2Unknown, c1NoStop, missing), LocalDate.of(2026, 12, 8));
+
+    assertThat(contexts).containsOnlyKeys(c2, c2Unknown, c1NoStop);
+    assertThat(contexts.get(c2))
+        .isEqualTo(
+            new TripContext(
+                LocalDate.of(2026, 12, 8),
+                "41T0027C2",
+                "41",
+                "C2",
+                "E93CAC",
+                "FFFFFF",
+                "Águilas",
+                "Lorca-Sutullena",
+                Instant.parse("2026-12-08T21:17:00Z"),
+                Instant.parse("2026-12-08T21:30:00Z")));
+    assertThat(contexts.get(c2Unknown).arrivalAt()).isNull();
+    assertThat(contexts.get(c2Unknown).stopName()).isNull();
+    assertThat(contexts.get(c1NoStop).destination()).isNotBlank();
+    assertThat(catalog.tripContexts(List.of(), LocalDate.of(2026, 12, 8))).isEmpty();
   }
 
   @Test
