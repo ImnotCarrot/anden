@@ -135,6 +135,23 @@ Estados: **Propuesta** (pendiente de confirmar) · **Aceptada** · **Sustituida*
   - sin caché de primer nivel ni carga perezosa, el consumo de memoria es predecible (D-010 pide 512 MB).
 - **Consecuencias:** más SQL que mantener, cubierto con tests de integración contra PostgreSQL real (Testcontainers). Si en el futuro hubiera entidades editables (usuarios, favoritos), se reconsideraría.
 
+## D-013 · Importación GTFS: FastCSV, COPY y tablas de staging
+- **Fecha:** 2026-12-07 · **Estado:** Aceptada
+- **Contexto:** cada día se lee un zip de 300 MB descomprimido (1,8 M `stop_times`) para quedarse con unos 110–180 k filas. Mientras tanto la API sigue sirviendo los horarios.
+- **Opciones:**
+  - Lectura CSV: parser propio (`split`), Apache Commons CSV, **FastCSV**.
+  - Carga: inserts por lotes (`JdbcClient`), **`COPY` a tablas de staging y copia en una transacción**, renombrado de tablas.
+- **Decisión:**
+  - **FastCSV 4**: sin dependencias, en streaming y con soporte de comillas (un `split` se rompería con una coma dentro de un nombre).
+  - El zip se lee con `ZipFile` (acceso aleatorio, sin descomprimir a disco), en este orden: `calendar` → `trips` → `stop_times`. Así se filtra por ventana sin depender del formato de los identificadores de Renfe.
+  - **`COPY`** a tablas `*_staging` (`UNLOGGED`). Después, en una sola transacción, `TRUNCATE` de las tablas vivas, `INSERT … SELECT` desde staging, cálculo de `stop_nucleo` y registro en `feed_import`.
+  - Las horas GTFS se guardan tal cual (`*_secs`) y además resueltas a `timestamptz` con la regla «mediodía menos 12 h», que cubre las horas de más de 24:00 y los cambios de hora.
+- **Consecuencias:**
+  - el GTFS real se importa en unos 2 s;
+  - los lectores ven el horario anterior o el nuevo, nunca uno a medias (el `TRUNCATE` los bloquea durante el `INSERT`, menos de 1 s);
+  - importar dos veces da el mismo resultado;
+  - el renombrado de tablas sería más rápido, pero obliga a recrear índices y permisos: no compensa a este tamaño.
+
 ---
 
 ## Anexo A · Disponibilidad de datos abiertos de transporte (verificado 2026-12-07)

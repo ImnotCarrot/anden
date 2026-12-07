@@ -17,11 +17,40 @@ Regla: antes de usar o reactivar una fuente, **se hace una petición real**, se 
 - **Calendario de un solo día**: cada `service_id` vale para una fecha concreta (`1040L` → solo el 2026-12-07). El feed cubre unas semanas, de ahí su tamaño.
 - **Identificadores**:
   - `trip_id` = `service_id` + número de tren + línea (`1040L19799C1`);
-  - los dos primeros dígitos indican el núcleo (10 Madrid, 30 Sevilla, 40 Valencia, 51 Rodalies…). **El mapeo completo está pendiente de confirmar con `routes.txt`.**
+  - los dos primeros dígitos de `route_id`, `service_id` y `trip_id` indican el núcleo. El mapeo se confirmó con `routes.txt` (ver tabla siguiente).
+- **`route_long_name` de ancho fijo**: origen y destino rellenados a 40 caracteres y unidos por «-» (`Murcia del Carmen<23 espacios>-Alacant Terminal`). Las 281 rutas lo cumplen y algunas tienen un lado vacío. El importador lo convierte en «Origen - Destino».
+- **Horas de más de 24:00**: hasta `25:09:00` (9 247 filas). Codificación UTF-8 en todos los ficheros, sin BOM.
+- **`route_type`**: 228 rutas de tren (2) y 53 de autobús (3, servicios por carretera).
+- **Paradas compartidas**: 17 paradas las usan dos núcleos (León y Bilbao comparten la línea de ancho métrico). Por eso la relación parada–núcleo es de muchos a muchos (`stop_nucleo`).
+- **ETag variable**: dos descargas del mismo fichero el mismo día devolvieron ETag distinto (`"6b162338-f24c60"` y `"6b16232b-f24c60"`), seguramente por servidores distintos tras el balanceador. Una petición condicional puede bajar el zip aunque no haya cambiado. Reimportar cuesta unos 2 s, así que no se compensa.
 - **Tiempo real ↔ horarios**: el 100 % de los `tripId` en vivo existen en `trips.txt`, y 406 de 407 `stopId` en `stops.txt`.
 - **Retrasos**: cada `TripUpdate` trae un `delay` global (segundos) y normalmente una sola `stopTimeUpdate` (la próxima parada).
 - **Avisos**: texto libre en español, ligado a `stopId` o a rutas.
 - El `robots.txt` de `gtfsrt.renfe.com` devuelve una página de rechazo del cortafuegos, no un robots.txt real. Lo que cuenta son las condiciones del portal de datos.
+
+### Núcleos (prefijo de `route_id`, confirmado el 2026-12-07)
+El GTFS no trae los nombres. Se asignaron por las cabeceras de las rutas de cada prefijo y se cargan en la tabla `nucleo` (migración `V2__nucleos.sql`).
+
+| Prefijo | Núcleo | Ejemplo de ruta (nombre normalizado) |
+|---|---|---|
+| 10 | Madrid | Príncipe Pío - Aeropuerto T4 |
+| 20 | Asturias | Gijón - Puente de los Fierros |
+| 30 | Sevilla | Lora del Río - Lebrija |
+| 31 | Cádiz | Cádiz - Aeropuerto de Jerez |
+| 32 | Málaga | Málaga Centro Alameda - Fuengirola |
+| 40 | Valencia | València Nord - Platja i Grau de Gandia |
+| 41 | Murcia/Alicante | Murcia del Carmen - Alacant Terminal |
+| 45 | Cartagena | Cartagena - Los Nietos |
+| 46 | Ferrol | Ferrol - Ortigueira |
+| 47 | León | Asunción-Universidad - Cistierna |
+| 51 | Rodalies de Catalunya | Molins de Rei - Maçanet-Massanes |
+| 60 | Bilbao | Abando - Santurtzi |
+| 61 | San Sebastián | Irun - Brincola |
+| 62 | Santander | Santander - Reinosa |
+| 70 | Zaragoza | Casetas - Miraflores |
+
+### Importación real (2026-12-07)
+Ventana del 6 al 8 de diciembre. El feed empieza el día 7, así que el día 6 no tiene viajes. Resultado: 281 rutas, 1 152 paradas, 8 609 viajes y 108 963 `stop_times`, en 1,8 s. La BD ocupa 27 MB. Los 402 `tripId` del tiempo real de ese momento existen en `trip` (100 %).
 
 ### Uso responsable
 - Lectura cada **30 s como máximo** (el `max-age` del propio feed), con peticiones condicionales cuando sea posible y un User-Agent identificable con la URL del repo.
