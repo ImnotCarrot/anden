@@ -1,0 +1,5 @@
+# Git hooks shared by everyone who clones the repo (installed by `npm install`).
+commit-msg:
+  commands:
+    commitlint:
+      run: npx --no -- commitlint --edit {1}
