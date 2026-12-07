@@ -152,6 +152,16 @@ Estados: **Propuesta** (pendiente de confirmar) · **Aceptada** · **Sustituida*
   - importar dos veces da el mismo resultado;
   - el renombrado de tablas sería más rápido, pero obliga a recrear índices y permisos: no compensa a este tamaño.
 
+## D-014 · Convenciones de la API REST
+- **Fecha:** 2026-12-07 · **Estado:** Aceptada
+- **Contexto:** la API la consumirán el frontend (fase 3) y quien la explore desde el portafolio. Conviene fijar las convenciones antes del primer endpoint.
+- **Decisión:**
+  - Rutas bajo `/api`, en inglés y en plural (`/api/routes`, `/api/stops`). Excepción: `nucleos`, que es un término de Renfe sin buena traducción.
+  - Respuestas con forma pública propia (records en `api`), que no exponen las filas de la BD. Los códigos GTFS se traducen a valores legibles (`route_type` 3 → `"mode": "bus"`, `wheelchair_boarding` → `accessible: true/false/null`) y los colores llevan `#`.
+  - Errores en formato **Problem Details (RFC 9457)**: 400 si un parámetro está mal formado, 404 si el recurso no existe.
+  - Documentación OpenAPI generada con **springdoc 3** (la línea compatible con Boot 4, D-011) en `/api/docs`, con Swagger UI en `/api/docs/ui`. La descripción incluye la atribución de Renfe Data.
+- **Consecuencias:** el contrato queda documentado sin escribirlo a mano. Los tipos del frontend se podrán generar desde `/api/docs` (fase 3).
+
 ---
 
 ## Anexo A · Disponibilidad de datos abiertos de transporte (verificado 2026-12-07)
