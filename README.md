@@ -67,7 +67,7 @@ Las instrucciones de backend y frontend se añadirán con cada fase.
 - Las decisiones técnicas, con sus alternativas, quedan en [DECISIONS.md](DECISIONS.md).
 
 ## Datos y atribución
-Los datos de horarios y tiempo real proceden de **[Renfe Data](https://data.renfe.com/)**. Las condiciones de uso y la verificación de cada fuente están en [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md). anden no está afiliado a Renfe.
+**Origen de los datos: Renfe Operadora** ([data.renfe.com](https://data.renfe.com/)), bajo licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Las estadísticas de puntualidad son elaboración propia a partir de esos datos. anden es un proyecto independiente, sin relación con Renfe. Las condiciones de uso y la verificación de cada fuente están en [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
 
 ## Licencia
 Código bajo licencia [MIT](LICENSE). Los datos de terceros mantienen su propia licencia.
