@@ -5,7 +5,7 @@ Monolito modular: un único servicio Spring Boot con módulos de límites claros
 ## Estructura del repositorio
 ```
 anden/
-├── backend/      Spring Boot 3 (Maven wrapper)
+├── backend/      Spring Boot 4 (Maven wrapper)
 ├── frontend/     React 19 + TypeScript + Vite
 ├── infra/        docker-compose (desarrollo y producción), proxy inverso
 ├── docs/         este documento, fuentes de datos, diagramas
