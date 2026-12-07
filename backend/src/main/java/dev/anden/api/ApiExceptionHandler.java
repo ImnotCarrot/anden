@@ -15,4 +15,11 @@ class ApiExceptionHandler {
     problem.setTitle("Núcleo desconocido");
     return problem;
   }
+
+  @ExceptionHandler(NotFoundException.class)
+  ProblemDetail notFound(NotFoundException e) {
+    ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    problem.setTitle(e.title());
+    return problem;
+  }
 }
