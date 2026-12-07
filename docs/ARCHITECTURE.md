@@ -18,14 +18,14 @@ anden/
 |---|---|---|
 | `gtfs.statics` | Descarga diaria del GTFS (condicional), lectura en streaming, **solo la ventana ayer/hoy/mañana**, carga con `COPY` en staging y cambio atómico | — |
 | `gtfs.realtime` | Lectura de posiciones, retrasos y avisos cada 30 s, con `If-None-Match` y backoff por feed; instantánea inmutable en memoria (D-015) | — |
-| `live` | Une la instantánea con los horarios (línea, destino, próxima parada, hora prevista) y la emite por SSE | `gtfs.*` |
+| `live` | Une cada instantánea con los horarios (línea, destino, parada, hora prevista y retraso) en un `LiveState` inmutable (D-016) | `gtfs.*` |
 | `punctuality` | Registra una observación cuando un tren pasa por una parada; agregación nocturna; conservación de 30 días del detalle | `gtfs.*` |
 | `alerts` | Incidencias vigentes por parada o línea | `gtfs.realtime` |
-| `api` | Controladores REST y OpenAPI | todos (solo lectura) |
+| `api` | Controladores REST, flujo SSE (`/api/live/stream`) y OpenAPI | todos (solo lectura) |
 
 ## Flujo de datos
 1. **05:00 Europe/Madrid** (y al arrancar si faltan datos): importar horarios de la ventana de fechas.
-2. **Cada 30 s**: leer los 3 feeds, construir `LiveSnapshot` y publicarlo a los clientes SSE.
+2. **Cada 30 s**: leer los 3 feeds (`RealtimeSnapshot`), unirlos con los horarios (`LiveState`) y enviar a cada cliente SSE los trenes de su núcleo.
 3. **En cada instantánea**: detectar las paradas por las que acaba de pasar cada tren y registrar su retraso (upsert idempotente por fecha de servicio, viaje y parada).
 4. **Cada noche**: agregar el día anterior por línea, estación y hora en `punctuality_daily` y borrar las particiones de detalle de más de 30 días.
 
