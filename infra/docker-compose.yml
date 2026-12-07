@@ -1,0 +1,23 @@
+# Local development services. Usage: docker compose -f infra/docker-compose.yml up -d db
+name: anden
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: anden
+      POSTGRES_USER: anden
+      POSTGRES_PASSWORD: ${ANDEN_DB_PASSWORD:-anden}
+      TZ: Europe/Madrid
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U anden -d anden"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:
