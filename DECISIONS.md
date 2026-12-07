@@ -1,4 +1,4 @@
-# Registro de decisiones — Alpha (nombre provisional)
+# Registro de decisiones — anden
 
 Cada decisión tiene fecha, contexto, opciones consideradas, decisión y consecuencias. No se borran: si una cambia, se añade otra que la sustituye y se marca la antigua como «Sustituida por D-xxx».
 
@@ -10,9 +10,10 @@ Estados: **Propuesta** (pendiente de confirmar) · **Aceptada** · **Sustituida*
 - **Fecha:** 2026-12-07 · **Estado:** Aceptada
 - **Contexto:** se empiezan proyectos de portafolio aparte de JobHunter.
 - **Decisión:** todos los proyectos viven en `C:\Users\nac3k\DevProjects\<Proyecto>`, cada uno con su propio repositorio git. JobHunter se movió a `DevProjects\JobHunter`. Este proyecto se llama `Alpha` hasta que se elija qué construir; el nombre definitivo se decidirá en una entrada posterior (renombrar la carpeta y el repo de GitHub no afecta al historial).
+- **Actualización (2026-12-07):** el proyecto se llama **anden**; la carpeta pasa a `DevProjects\anden` y el repositorio a `ImnotCarrot/anden`.
 
 ## D-002 · Flujo de ramas: GitHub Flow con PR obligatorio
-- **Fecha:** 2026-12-07 · **Estado:** Propuesta
+- **Fecha:** 2026-12-07 · **Estado:** Aceptada
 - **Contexto:** el historial de git es parte del portafolio: quien lo revise debe ver cómo se construyó el proyecto, no un único commit gigante.
 - **Opciones:**
   - Git Flow (`develop`, `release/*`, `hotfix/*`): demasiada ceremonia para una sola persona.
@@ -26,21 +27,21 @@ Estados: **Propuesta** (pendiente de confirmar) · **Aceptada** · **Sustituida*
 - **Consecuencias:** cada funcionalidad tiene issue → rama → PR → CI → merge, todo visible en GitHub. Un PR equivale a un cambio revisable (objetivo: menos de 400 líneas).
 
 ## D-003 · Commits: Conventional Commits
-- **Fecha:** 2026-12-07 · **Estado:** Propuesta
+- **Fecha:** 2026-12-07 · **Estado:** Aceptada
 - **Decisión:**
   - Formato `tipo(ámbito): resumen` en inglés, en imperativo, con un máximo de 72 caracteres. Tipos: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`, `style`. Un cambio que rompa la compatibilidad se marca con `!` o con el pie `BREAKING CHANGE:`.
   - El cuerpo explica el **por qué** (el qué ya está en el diff).
   - Commits **atómicos**: un cambio lógico por commit, que compile y pase los tests por sí solo (permite usar `git bisect`). Código, tests y documentación de una misma funcionalidad van juntos.
-  - Se valida en local con un hook `commit-msg` (commitlint mediante lefthook o husky) y en el CI.
+  - Se valida en local con un hook `commit-msg` (commitlint + **lefthook**, elegido frente a husky porque es un único binario sin scripts de shell y funciona igual en Windows) y en el CI.
   - Nunca se suben secretos: `.env` en `.gitignore` y escaneo con gitleaks en el CI.
 - **Consecuencias:** el changelog se genera solo (D-004) y el historial se puede leer como un diario técnico.
 
 ## D-004 · Versionado y releases
-- **Fecha:** 2026-12-07 · **Estado:** Propuesta
+- **Fecha:** 2026-12-07 · **Estado:** Aceptada
 - **Decisión:** SemVer, con `0.x` hasta que el MVP esté completo. **release-please** (GitHub Action) mantiene un PR de release con el `CHANGELOG.md` generado a partir de los commits; al integrarlo crea el tag `vX.Y.Z` y la GitHub Release. Hitos (milestones) de GitHub = fases del plan.
 
 ## D-005 · Configuración del repositorio
-- **Fecha:** 2026-12-07 · **Estado:** Propuesta
+- **Fecha:** 2026-12-07 · **Estado:** Aceptada
 - **Decisión:**
   - Repositorio **público** en GitHub, licencia MIT.
   - `README.md` con: demo en vivo, capturas o GIF, qué problema resuelve, arquitectura (diagrama), stack, cómo ejecutarlo en un comando (`docker compose up`) y decisiones clave (enlace a este fichero).
@@ -53,7 +54,7 @@ Estados: **Propuesta** (pendiente de confirmar) · **Aceptada** · **Sustituida*
 - **Consecuencias:** el repositorio demuestra prácticas de equipo profesional aunque lo mantenga una sola persona.
 
 ## D-006 · Qué proyecto construir
-- **Fecha:** 2026-12-07 · **Estado:** Propuesta (pendiente de elección)
+- **Fecha:** 2026-12-07 · **Estado:** Aceptada
 - **Contexto:** dudas entre la opción 5 (gastos compartidos offline-first, PWA + CRDT) y la 10 (transporte público en tiempo real con datos abiertos). La opción 1 (planificador de turnos) se aparcó: no hay datos reales públicos y su uso solo se puede demostrar con datos inventados.
 - **Comprobación de fuentes para la opción 10** (peticiones reales del 2026-12-07; ver anexo).
 - **Preferencia:** opción 10.
@@ -61,7 +62,57 @@ Estados: **Propuesta** (pendiente de confirmar) · **Aceptada** · **Sustituida*
   - Su uso se demuestra abriendo la web.
   - Acumula un histórico propio de puntualidad que no existe en otro sitio.
   - La opción 5 tiene el mismo problema que la 1 (sin usuarios reales, la demo usa datos inventados) y más riesgo técnico.
-- **Decisión final:** _pendiente._
+- **Decisión:** opción 10, con el nombre **anden**. Se empieza solo con Renfe Cercanías (cubre toda España) y se amplía después a otros operadores (EMT Málaga, dBus).
+
+## D-007 · Stack
+- **Fecha:** 2026-12-07 · **Estado:** Aceptada
+- **Contexto:** el proyecto debe demostrar un nivel empleable en el mercado español. Ya conozco Java (DAM, PlayMatch).
+- **Opciones:**
+  - Backend: Java + Spring Boot, Kotlin + Spring Boot, Go.
+  - Frontend: React, Angular, Vue.
+- **Decisión:**
+  - **Backend:** Java 21 + Spring Boot 3, con Maven wrapper (no exige instalar Maven) y virtual threads.
+  - **Frontend:** React 19 + TypeScript + Vite, con TanStack Query, MapLibre GL (react-map-gl), Tailwind y Recharts.
+  - **Tiempo real hacia el navegador:** Server-Sent Events.
+- **Por qué:**
+  - Java/Spring es lo más pedido en España (consultoras y producto).
+  - React tiene el mejor ecosistema de mapas.
+  - SSE basta para un flujo unidireccional y reconecta solo.
+  - Go se descartó por ser un lenguaje nuevo y menos pedido para junior.
+  - Angular, por tener menos envoltorios para mapas.
+- **Consecuencias:** las versiones exactas se toman de start.spring.io y npm al crear cada proyecto, no de memoria.
+
+## D-008 · PostgreSQL sin extensiones
+- **Fecha:** 2026-12-07 · **Estado:** Aceptada
+- **Contexto:** el despliegue será probablemente en un plan gratuito (D-010), y no todos ofrecen TimescaleDB o PostGIS.
+- **Opciones:** PostgreSQL + TimescaleDB + PostGIS; PostgreSQL a secas.
+- **Decisión:** PostgreSQL 17 sin extensiones. Migraciones con Flyway. El histórico usa **particionado nativo por día**. La geometría se resuelve en la aplicación y en MapLibre.
+- **Consecuencias:** funciona en cualquier PostgreSQL gestionado. PostGIS queda como mejora opcional («trenes cerca de mí»).
+
+## D-009 · Ventana de horarios y agregados para una base de datos pequeña
+- **Fecha:** 2026-12-07 · **Estado:** Aceptada
+- **Contexto:** el GTFS de Renfe pesa 300 MB descomprimido (1,8 M `stop_times`) porque cubre varias semanas con calendarios de un solo día. Las BD gratuitas tienen alrededor de 1 GB.
+- **Decisión:**
+  - Se importan solo los viajes de **ayer, hoy y mañana** (unos 150 k `stop_times`).
+  - El detalle de puntualidad (una fila por tren y parada) se conserva **30 días** en particiones diarias.
+  - Cada noche se agrega en `punctuality_daily` (línea × estación × hora × día), que se guarda para siempre.
+- **Consecuencias:**
+  - no se pueden consultar horarios de más allá de mañana (no es el objetivo);
+  - el histórico agregado crece unos pocos MB al año;
+  - borrar el detalle antiguo es un `DROP` de partición, instantáneo.
+
+## D-010 · Despliegue
+- **Fecha:** 2026-12-07 · **Estado:** Propuesta (se decide antes de la fase 5)
+- **Contexto:** hace falta un proceso siempre encendido (lectura cada 30 s). Los planes gratuitos que se duermen sin tráfico rompen el histórico.
+- **Opciones gratuitas:**
+  - **Oracle Cloud Always Free:** VM ARM, 24/7. Pide tarjeta, recortó su cuota en 2026 y puede reclamar las VMs inactivas.
+  - **Render free + Neon (1 GB) + Cloudflare Pages:** Render duerme a los 15 min y se mantiene despierto con un ping externo.
+  - **PC propio o Raspberry Pi + Cloudflare Tunnel:** gratis, pero con huecos cuando está apagado.
+  - **Google Cloud e2-micro:** 1 GB de RAM.
+  - **Créditos de estudiante.**
+  - Referencia de pago: VPS de ~4–5 €/mes.
+- **Preferencia:** Oracle Always Free. Si no, Render + Neon + Cloudflare Pages.
+- **Consecuencias para el diseño:** una sola imagen Docker configurable por variables de entorno; JVM ajustada para funcionar en 512 MB; BD pequeña (D-009).
 
 ---
 
