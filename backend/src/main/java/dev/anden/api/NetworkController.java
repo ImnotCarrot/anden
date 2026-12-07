@@ -7,9 +7,6 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Pattern;
 import java.util.List;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -19,8 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api")
 @Tag(name = "Red", description = "Núcleos de Cercanías, líneas y estaciones")
 class NetworkController {
-
-  private static final String NUCLEO_PATTERN = "\\d{2}";
 
   private final ScheduleCatalog catalog;
 
@@ -39,7 +34,7 @@ class NetworkController {
   List<RouteResponse> routes(
       @Parameter(description = "Prefijo del núcleo, p. ej. 41 (Murcia/Alicante)", example = "41")
           @RequestParam(required = false)
-          @Pattern(regexp = NUCLEO_PATTERN)
+          @Pattern(regexp = UnknownNucleoException.PATTERN)
           String nucleo) {
     requireKnown(nucleo);
     return catalog.routes(nucleo).stream().map(RouteResponse::from).toList();
@@ -50,29 +45,14 @@ class NetworkController {
   List<StopResponse> stops(
       @Parameter(description = "Prefijo del núcleo, p. ej. 10 (Madrid)", example = "10")
           @RequestParam(required = false)
-          @Pattern(regexp = NUCLEO_PATTERN)
+          @Pattern(regexp = UnknownNucleoException.PATTERN)
           String nucleo) {
     requireKnown(nucleo);
     return catalog.stops(nucleo).stream().map(StopResponse::from).toList();
   }
 
   private void requireKnown(String nucleo) {
-    if (nucleo != null && catalog.nucleo(nucleo).isEmpty()) {
-      throw new UnknownNucleoException(nucleo);
-    }
-  }
-
-  @ExceptionHandler(UnknownNucleoException.class)
-  ProblemDetail unknownNucleo(UnknownNucleoException e) {
-    ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
-    problem.setTitle("Núcleo desconocido");
-    return problem;
-  }
-
-  static final class UnknownNucleoException extends RuntimeException {
-    UnknownNucleoException(String nucleo) {
-      super("No existe el núcleo " + nucleo + ". Consulta /api/nucleos.");
-    }
+    UnknownNucleoException.requireKnown(catalog, nucleo);
   }
 
   record NucleoResponse(String id, String name, int routes, int stops) {
