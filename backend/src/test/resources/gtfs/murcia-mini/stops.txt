@@ -1,0 +1,22 @@
+stop_id,stop_name,stop_lat,stop_lon,wheelchair_boarding                                                                                               
+06002,Alhama de Murcia,37.8494024,-1.4145141,1                                                                                                        
+06003,Totana,37.7635424,-1.4956153,2                                                                                                                  
+06005,Lorca-San Diego,37.6807168,-1.6856452,1                                                                                                         
+06006,Lorca-Sutullena,37.6721129,-1.6962305,1                                                                                                         
+06007,Puerto Lumbreras,37.5810062,-1.7318752,2                                                                                                        
+06100,Almendricos,37.4748802,-1.7796299,2                                                                                                             
+07001,Pulpí,37.3992033,-1.7494862,2                                                                                                                   
+07003,Jaravía,37.3924632,-1.6930400,2                                                                                                                 
+07004,Águilas,37.4098650,-1.5725342,2                                                                                                                 
+07007,Águilas-El Labradorcico,37.4119664,-1.5858719,2                                                                                                 
+60911,Alicante/Alacant-Terminal,38.3447127,-0.4955241,2                                                                                               
+61200,Murcia del Carmen,37.9748243,-1.1315080,1                                                                                                       
+62001,Beniel,38.0448608,-0.9994759,1                                                                                                                  
+62002,Orihuela-Miguel Hernández,38.0779321,-0.9446060,1                                                                                               
+62003,Callosa de Segura,38.1227686,-0.8745747,2                                                                                                       
+62100,San Isidro-Albatera-Catral,38.1670209,-0.8380854,1                                                                                              
+62101,Crevillente,38.2245622,-0.7815283,2                                                                                                             
+62102,Elche/Elx-Carrús,38.2689783,-0.7063992,1                                                                                                        
+62103,Elche/Elx-Parc,38.2717809,-0.6952193,1                                                                                                          
+62104,Torrellano,38.2896365,-0.5824572,2                                                                                                              
+62109,Sant Gabriel,38.3290647,-0.5086866,1                                                                                                            
