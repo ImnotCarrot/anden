@@ -14,6 +14,16 @@ spring:
       enabled: true
   jackson:
     time-zone: Europe/Madrid
+  mvc:
+    problemdetails:
+      enabled: true
+
+springdoc:
+  api-docs:
+    path: /api/docs
+  swagger-ui:
+    path: /api/docs/ui
+  paths-to-match: /api/**
 
 server:
   shutdown: graceful

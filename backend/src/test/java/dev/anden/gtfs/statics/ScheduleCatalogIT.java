@@ -1,0 +1,77 @@
+package dev.anden.gtfs.statics;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.anden.TestcontainersConfiguration;
+import dev.anden.gtfs.statics.ScheduleCatalog.Nucleo;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+
+/** Catalog queries and the published API docs, against the imported mini fixture. */
+@SpringBootTest
+@AutoConfigureMockMvc
+@Import(TestcontainersConfiguration.class)
+class ScheduleCatalogIT {
+
+  @Autowired GtfsScheduleImporter importer;
+  @Autowired ScheduleCatalog catalog;
+  @Autowired JdbcClient jdbc;
+  @Autowired MockMvcTester mvc;
+  @TempDir Path tmp;
+
+  @BeforeEach
+  void importFixture() {
+    jdbc.sql("TRUNCATE route, stop, trip, stop_time, stop_nucleo, feed_import").update();
+    GtfsFeed feed =
+        new GtfsFeed(
+            GtfsFixtures.zip("murcia-mini", tmp), "https://example.test", null, null, true);
+    importer.importFeed(feed, ScheduleWindow.around(LocalDate.of(2026, 12, 8)));
+  }
+
+  @Test
+  void countsRoutesAndServedStopsPerNucleo() {
+    assertThat(catalog.nucleos()).hasSize(15).contains(new Nucleo("41", "Murcia/Alicante", 2, 21));
+    assertThat(catalog.nucleo("10")).contains(new Nucleo("10", "Madrid", 0, 0));
+  }
+
+  @Test
+  void filtersRoutesAndStopsByNucleo() {
+    assertThat(catalog.routes("41"))
+        .extracting(ScheduleCatalog.Route::shortName)
+        .containsExactly("C1", "C2");
+    assertThat(catalog.routes("10")).isEmpty();
+    assertThat(catalog.routes(null)).hasSize(2);
+
+    assertThat(catalog.stops("41"))
+        .hasSize(21)
+        .first()
+        .satisfies(s -> {
+          // Accent-aware ordering: "Águilas" sorts before "Alacant Terminal".
+          assertThat(s.name()).isEqualTo("Águilas");
+          assertThat(s.nucleos()).containsExactly("41");
+        });
+    assertThat(catalog.stops("10")).isEmpty();
+  }
+
+  @Test
+  void publishesTheOpenApiDocument() {
+    var docs = assertThat(mvc.get().uri("/api/docs")).hasStatusOk().bodyJson();
+    docs.extractingPath("$.info.title").isEqualTo("anden API");
+    docs.extractingPath("$.paths")
+        .asMap()
+        .containsKeys("/api/nucleos", "/api/routes", "/api/stops");
+    assertThat(mvc.get().uri("/api/docs/ui"))
+        .hasStatus3xxRedirection()
+        .redirectedUrl()
+        .endsWith("/swagger-ui/index.html");
+  }
+}
