@@ -65,11 +65,7 @@ record LiveResponse(
     }
 
     private static String status(LiveTrain t) {
-      return switch (t.status()) {
-        case STOPPED_AT -> "stopped";
-        case INCOMING_AT -> "incoming";
-        case IN_TRANSIT_TO -> "in_transit";
-      };
+      return VehicleResponse.status(t.status());
     }
   }
 

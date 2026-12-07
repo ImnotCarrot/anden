@@ -160,7 +160,14 @@ class ScheduleCatalogIT {
     docs.extractingPath("$.info.title").isEqualTo("anden API");
     docs.extractingPath("$.paths")
         .asMap()
-        .containsKeys("/api/nucleos", "/api/routes", "/api/stops");
+        .containsKeys(
+            "/api/nucleos",
+            "/api/routes",
+            "/api/stops",
+            "/api/live",
+            "/api/live/stream",
+            "/api/trips/{id}",
+            "/api/stops/{id}/departures");
     assertThat(mvc.get().uri("/api/docs/ui"))
         .hasStatus3xxRedirection()
         .redirectedUrl()
