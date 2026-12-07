@@ -181,6 +181,25 @@ Estados: **Propuesta** (pendiente de confirmar) · **Aceptada** · **Sustituida*
   - el tic de 1 s cuesta una comparación de fechas cuando no toca leer;
   - los tests cubren 304, `max-age`, errores, timeouts y cuerpos que no son GTFS-RT sin salir a la red.
 
+## D-016 · Estado en vivo por SSE
+- **Fecha:** 2026-12-07 · **Estado:** Aceptada
+- **Contexto:** el mapa (fase 3) necesita los trenes de un núcleo, o de toda España, actualizados cada 30 s. D-007 ya eligió SSE; falta fijar qué se envía y cómo se gestionan las conexiones.
+- **Opciones:**
+  - Contenido: **el estado completo en cada evento** o solo los cambios (altas, bajas y movimientos).
+  - Unión con los horarios: consultar la BD en cada petición o **una vez por instantánea**, compartida por todos los clientes.
+- **Decisión:**
+  - El módulo `live` une cada instantánea nueva con los horarios en **una sola consulta** (unos 14 ms con 400 trenes reales) y guarda un `LiveState` inmutable. El módulo `api` solo filtra por núcleo y lo envía.
+  - Cada evento `snapshot` lleva **el estado completo** del núcleo pedido: Madrid son unos 100 trenes y toda España unos 80 KB cada 30 s. El cliente no tiene que reconstruir nada, y una reconexión no pierde información. Los cambios incrementales quedan como mejora si el tamaño llegara a importar.
+  - Al conectar se envía el estado actual. Cada suscriptor recuerda el último que recibió, para no mandar uno más antiguo si se cruza con una actualización.
+  - Un comentario `ping` cada 15 s evita que los proxies corten la conexión y detecta los clientes que se han ido. Las conexiones caducan a los 30 min y el navegador (`EventSource`) reconecta solo.
+  - Cada envío va en su propio hilo virtual: un cliente lento no retrasa a los demás.
+  - El destino es el nombre de la última parada del viaje, porque Renfe deja vacío `trip_headsign` (solo 10 de 8 609 viajes lo traen).
+  - `GET /api/live` devuelve el mismo cuerpo en JSON normal, para clientes sin SSE y para probar la API.
+- **Consecuencias:**
+  - la carga en la BD no depende del número de clientes;
+  - si la consulta de horarios falla, se sigue sirviendo el estado anterior;
+  - un tren que no está en los horarios importados se muestra igualmente, sin línea ni hora prevista, con el núcleo sacado de su `trip_id`.
+
 ---
 
 ## Anexo A · Disponibilidad de datos abiertos de transporte (verificado 2026-12-07)
