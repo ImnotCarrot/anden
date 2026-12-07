@@ -6,7 +6,7 @@ export default {
     'scope-enum': [
       1,
       'always',
-      ['backend', 'frontend', 'gtfs', 'realtime', 'live', 'punctuality', 'api', 'infra', 'ci', 'deps', 'docs', 'github'],
+      ['backend', 'frontend', 'gtfs', 'data', 'realtime', 'live', 'punctuality', 'api', 'infra', 'ci', 'deps', 'docs', 'github'],
     ],
   },
 };
