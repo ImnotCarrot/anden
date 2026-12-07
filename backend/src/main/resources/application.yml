@@ -40,3 +40,6 @@ management:
 
 anden:
   zone-id: Europe/Madrid
+  realtime:
+    base-url: https://gtfsrt.renfe.com/
+    interval: 30s
