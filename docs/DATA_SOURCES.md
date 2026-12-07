@@ -28,6 +28,15 @@ Regla: antes de usar o reactivar una fuente, **se hace una petición real**, se 
 - **Avisos**: texto libre en español, ligado a `stopId` o a rutas.
 - El `robots.txt` de `gtfsrt.renfe.com` devuelve una página de rechazo del cortafuegos, no un robots.txt real. Lo que cuenta son las condiciones del portal de datos.
 
+### Tiempo real (comprobado el 2026-12-07 a las 18:03)
+- **Peticiones condicionales**: con `If-None-Match` y el ETag recibido, el servidor responde **304** si no hay datos nuevos. `If-Modified-Since` se ignora (devuelve 200). El lector usa solo el ETag.
+- **Cabeceras**: `Cache-Control: max-age=30` y `public` llegan como dos cabeceras separadas. `Last-Modified` coincide con el `timestamp` de la cabecera GTFS-RT (±1 s).
+- **Codificación**: el `.pb` trae los textos en UTF-8 correcto («Próximo»), pero la variante `.json` los sirve con los acentos rotos. Por eso se lee siempre el `.pb`.
+- **Contenido de esa lectura** (grabada como fixture en `backend/src/test/resources/gtfsrt/`): 414 posiciones, 415 `TripUpdate` (4 cancelados, sin `stopTimeUpdate`) y 71 avisos.
+  - Estados de los trenes: `STOPPED_AT`, `INCOMING_AT` e `IN_TRANSIT_TO`. Algunas etiquetas llevan la vía (`C5-23731-PLATF.(5)`).
+  - Las `stopTimeUpdate` solo traen `arrival` (retraso y hora), sin `stop_sequence` ni `departure`.
+  - Los avisos solo rellenan `descriptionText` (en español), con un periodo sin fin. Solo uno indica efecto (`MODIFIED_SERVICE`); ninguno, causa.
+
 ### Núcleos (prefijo de `route_id`, confirmado el 2026-12-07)
 El GTFS no trae los nombres. Se asignaron por las cabeceras de las rutas de cada prefijo y se cargan en la tabla `nucleo` (migración `V2__nucleos.sql`).
 

@@ -162,6 +162,25 @@ Estados: **Propuesta** (pendiente de confirmar) · **Aceptada** · **Sustituida*
   - Documentación OpenAPI generada con **springdoc 3** (la línea compatible con Boot 4, D-011) en `/api/docs`, con Swagger UI en `/api/docs/ui`. La descripción incluye la atribución de Renfe Data.
 - **Consecuencias:** el contrato queda documentado sin escribirlo a mano. Los tipos del frontend se podrán generar desde `/api/docs` (fase 3).
 
+## D-015 · Lectura del tiempo real
+- **Fecha:** 2026-12-07 · **Estado:** Aceptada
+- **Contexto:** hay que leer tres feeds GTFS-RT cada 30 s sin pasarse del `max-age` de Renfe, y un feed caído no puede dejar sin datos a los demás ni a la web.
+- **Opciones:**
+  - Bindings: `com.google.transit:gtfs-realtime-bindings` (última versión de 2015), **`org.mobilitydata:gtfs-realtime-bindings`** (mantenido, protobuf 4) o generar las clases desde el `.proto`.
+  - Programación: un `@Scheduled` cada 30 s para los tres feeds juntos; **un tic cada segundo que decide qué feed toca**.
+  - Simulación en los tests: `HttpServer` del JDK (como en la fase 1) o **WireMock**.
+- **Decisión:**
+  - **MobilityData 0.2.0**: es el sucesor oficial y evita mantener un `.proto` y un plugin de compilación.
+  - Cada feed tiene su propio calendario: se lee cada 30 s (o su `max-age`, si es mayor), con `If-None-Match`. Tras un fallo espera 1, 2, 4 y como máximo 5 min, y conserva sus últimos datos.
+  - La instantánea (`RealtimeSnapshot`) es inmutable y se sustituye entera con una `AtomicReference`: los lectores (SSE, API) nunca ven un estado a medias ni necesitan bloqueos.
+  - Solo se publica un evento (`RealtimeSnapshotUpdated`) cuando llegan datos nuevos, no con cada 304.
+  - Los tipos de protobuf no salen del módulo `gtfs.realtime`: el resto usa records.
+  - **WireMock 3.13 (standalone)** sirve los `.pb` reales grabados. La variante standalone lleva Jetty sombreado y no choca con el de Spring Boot 4.
+- **Consecuencias:**
+  - el estado de cada feed (`FeedStatus`: última lectura, fallos seguidos, último error) queda listo para el health de #5;
+  - el tic de 1 s cuesta una comparación de fechas cuando no toca leer;
+  - los tests cubren 304, `max-age`, errores, timeouts y cuerpos que no son GTFS-RT sin salir a la red.
+
 ---
 
 ## Anexo A · Disponibilidad de datos abiertos de transporte (verificado 2026-12-07)

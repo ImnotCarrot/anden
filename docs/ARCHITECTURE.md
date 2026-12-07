@@ -17,7 +17,7 @@ anden/
 | Módulo | Responsabilidad | Depende de |
 |---|---|---|
 | `gtfs.statics` | Descarga diaria del GTFS (condicional), lectura en streaming, **solo la ventana ayer/hoy/mañana**, carga con `COPY` en staging y cambio atómico | — |
-| `gtfs.realtime` | Lectura de posiciones, retrasos y avisos cada 30 s; instantánea inmutable en memoria | — |
+| `gtfs.realtime` | Lectura de posiciones, retrasos y avisos cada 30 s, con `If-None-Match` y backoff por feed; instantánea inmutable en memoria (D-015) | — |
 | `live` | Une la instantánea con los horarios (línea, destino, próxima parada, hora prevista) y la emite por SSE | `gtfs.*` |
 | `punctuality` | Registra una observación cuando un tren pasa por una parada; agregación nocturna; conservación de 30 días del detalle | `gtfs.*` |
 | `alerts` | Incidencias vigentes por parada o línea | `gtfs.realtime` |
