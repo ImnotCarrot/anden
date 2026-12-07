@@ -1,0 +1,23 @@
+name: Funcionalidad
+description: Propón una funcionalidad o mejora
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema u objetivo
+      description: ¿Qué se quiere conseguir y para quién?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta
+      description: Cómo se resolvería (API, pantallas, datos).
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Criterios de aceptación
+      placeholder: "- [ ] ..."
+    validations:
+      required: true
