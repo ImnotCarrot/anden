@@ -65,7 +65,7 @@ Estados: **Propuesta** (pendiente de confirmar) · **Aceptada** · **Sustituida*
 - **Decisión:** opción 10, con el nombre **anden**. Se empieza solo con Renfe Cercanías (cubre toda España) y se amplía después a otros operadores (EMT Málaga, dBus).
 
 ## D-007 · Stack
-- **Fecha:** 2026-12-07 · **Estado:** Aceptada
+- **Fecha:** 2026-12-07 · **Estado:** Aceptada (versión de Spring Boot sustituida por D-011)
 - **Contexto:** el proyecto debe demostrar un nivel empleable en el mercado español. Ya conozco Java (DAM, PlayMatch).
 - **Opciones:**
   - Backend: Java + Spring Boot, Kotlin + Spring Boot, Go.
@@ -113,6 +113,27 @@ Estados: **Propuesta** (pendiente de confirmar) · **Aceptada** · **Sustituida*
   - Referencia de pago: VPS de ~4–5 €/mes.
 - **Preferencia:** Oracle Always Free. Si no, Render + Neon + Cloudflare Pages.
 - **Consecuencias para el diseño:** una sola imagen Docker configurable por variables de entorno; JVM ajustada para funcionar en 512 MB; BD pequeña (D-009).
+
+## D-011 · Spring Boot 4.2 en lugar de 3
+- **Fecha:** 2026-12-07 · **Estado:** Aceptada · **Sustituye a:** la versión de Spring Boot de D-007
+- **Contexto:** D-007 decía «Spring Boot 3». Al generar el proyecto, start.spring.io ofrece 4.2.0 como versión por defecto, y las únicas alternativas son 4.1.x y 4.0.x. La rama 3.x ya no está.
+- **Opciones:** Spring Boot 4.2.0; fijar a mano una 3.5.x.
+- **Decisión:** **Spring Boot 4.2.0** (Spring Framework 7) con Java 21.
+- **Por qué:** empezar un proyecto nuevo en una versión que ya no ofrece el generador oficial sería deuda desde el primer día. Java 21 sigue siendo LTS y está soportado.
+- **Consecuencias:**
+  - los starters de test van por módulo (`spring-boot-starter-webmvc-test`, `-jdbc-test`…), como impone Boot 4;
+  - las librerías que dependen de Spring (springdoc) deben ser de su línea compatible con Boot 4.
+
+## D-012 · Acceso a datos con Spring JDBC, sin JPA
+- **Fecha:** 2026-12-07 · **Estado:** Aceptada
+- **Contexto:** la carga diaria mete unos 150 k `stop_times` de golpe, y el resto son lecturas con joins y agregados (salidas de una estación, puntualidad por franja). No hay un modelo de dominio rico que se edite.
+- **Opciones:** Spring Data JPA (Hibernate); Spring Data JDBC; Spring JDBC (`JdbcClient`) con SQL explícito.
+- **Decisión:** **Spring JDBC con `JdbcClient`** y SQL a mano. La carga masiva usa `COPY` a través del `CopyManager` del driver de PostgreSQL. El esquema lo gestiona Flyway.
+- **Por qué:**
+  - `COPY` es mucho más rápido que los inserts por lotes de un ORM;
+  - las consultas de puntualidad son SQL analítico (ventanas, `percentile_cont`) que un ORM no aporta nada para escribir;
+  - sin caché de primer nivel ni carga perezosa, el consumo de memoria es predecible (D-010 pide 512 MB).
+- **Consecuencias:** más SQL que mantener, cubierto con tests de integración contra PostgreSQL real (Testcontainers). Si en el futuro hubiera entidades editables (usuarios, favoritos), se reconsideraría.
 
 ---
 

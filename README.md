@@ -45,7 +45,7 @@ Más detalle en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## Stack
 | Capa | Tecnología |
 |---|---|
-| Backend | Java 21 · Spring Boot 3 · Spring Data JPA · Flyway · Server-Sent Events · Micrometer |
+| Backend | Java 21 · Spring Boot 4 · Spring JDBC · Flyway · Server-Sent Events · Micrometer |
 | Datos | PostgreSQL 17 (particionado nativo) |
 | Frontend | React 19 · TypeScript · Vite · TanStack Query · MapLibre GL · Tailwind |
 | Calidad | JUnit 5 · Testcontainers · WireMock · ArchUnit · Vitest · Playwright |
