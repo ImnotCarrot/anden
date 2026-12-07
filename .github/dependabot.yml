@@ -1,4 +1,4 @@
-# Maven (backend/) and npm (frontend/) entries are added with those projects.
+# The npm entry for frontend/ is added with that project.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -17,3 +17,15 @@ updates:
     commit-message:
       prefix: build
       include: scope
+  - package-ecosystem: maven
+    directory: /backend
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      spring:
+        patterns: ["org.springframework*"]
+      test:
+        patterns: ["org.testcontainers*", "org.junit*", "org.assertj*", "org.wiremock*", "com.tngtech.archunit*"]
