@@ -26,10 +26,31 @@ Regla: antes de usar o reactivar una fuente, **se hace una petición real**, se 
 ### Uso responsable
 - Lectura cada **30 s como máximo** (el `max-age` del propio feed), con peticiones condicionales cuando sea posible y un User-Agent identificable con la URL del repo.
 - Horarios: una descarga al día, condicional (ETag/Last-Modified).
-- Atribución visible en la web («Datos: Renfe Data»).
+- Atribución visible en la web (ver «Texto de atribución para la web»).
 
-### Licencia
-Pendiente (fase 1): leer las condiciones de uso de [data.renfe.com](https://data.renfe.com/) y anotarlas aquí. Los catálogos externos (Mobility Database, Transitland) indican **CC BY 4.0**, pero cuenta lo que diga el portal oficial.
+### Licencia y condiciones de uso (verificado el 2026-12-07)
+- **Licencia**: [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). Así figura en cada ficha de dataset, y las condiciones generales están en el [aviso legal del portal](https://data.renfe.com/legal). Se permite la reutilización comercial y no comercial.
+- **Fichas de los datasets**:
+  - Horarios: [horarios-cercanias](https://data.renfe.com/dataset/horarios-cercanias)
+  - Posiciones: [ubicacion-vehiculos](https://data.renfe.com/dataset/ubicacion-vehiculos)
+  - Retrasos: [horarios-viaje-cercanias](https://data.renfe.com/dataset/horarios-viaje-cercanias)
+  - Incidencias: [incidencias-avisos](https://data.renfe.com/dataset/incidencias-avisos)
+  - Las fichas de tiempo real indican que los datos se actualizan cada 20 s. Leer cada 30 s, como manda el `max-age` del feed, es suficiente y más respetuoso.
+- **Obligaciones** (citas literales de `/legal`), con cómo las cumple anden:
+
+| Obligación | Cómo se cumple |
+|---|---|
+| «Debe citarse la fuente […]: “Origen de los datos: Renfe Operadora”.» | Pie de todas las páginas de la web y página «Acerca de» con ese texto exacto y enlace a data.renfe.com. También en el README |
+| «Debe mencionarse la fecha de la última actualización de los documentos […]» | La web muestra la fecha del GTFS importado (`Last-Modified` del zip) y la marca de tiempo de la última lectura del tiempo real |
+| «Está prohibido desnaturalizar el sentido de la información.» | Los retrasos se muestran tal como los da el feed. Las métricas propias (puntualidad) se presentan como **elaboración propia** y explican cómo se calculan |
+| «No se podrá indicar, insinuar o sugerir que [el titular] participa, patrocina o apoya la reutilización […]» | Aviso «anden es un proyecto independiente, sin relación con Renfe». No se usa el logotipo de Renfe ni su identidad visual |
+| «Deben conservarse […] los metadatos sobre la fecha de actualización y las condiciones de reutilización […]» | Se guardan la fecha y el ETag de cada importación junto a los datos |
+
+- **Responsabilidad**: los datos se usan «bajo su propia cuenta y riesgo», y Renfe «no garantiza la continuidad en la puesta a disposición de los documentos». Por eso la web avisa de que la información es orientativa, y si un feed deja de responder, el estado de salud pasa a «degradado» (fase 2).
+- **Marco legal**: Ley 37/2007 de reutilización de la información del sector público y RD 1495/2011.
+
+### Texto de atribución para la web
+> Origen de los datos: Renfe Operadora ([data.renfe.com](https://data.renfe.com/)), licencia CC BY 4.0. Horarios actualizados el {fecha del GTFS}; tiempo real a las {hora de la última lectura}. Puntualidad: elaboración propia de anden a partir de esos datos. anden es un proyecto independiente, sin relación con Renfe.
 
 ## Candidatas para más adelante (verificadas el 2026-12-07, sin implementar)
 
