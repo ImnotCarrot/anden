@@ -1,3 +1,5 @@
+import type { Alert, AlertsResponse } from '../api/alerts'
+import type { Departure, DeparturesResponse } from '../api/departures'
 import type { LiveResponse, Train } from '../api/live'
 import type { Nucleo } from '../api/nucleos'
 import type { Shapes } from '../api/shapes'
@@ -82,4 +84,61 @@ export const shapes: Shapes = {
       },
     },
   ],
+}
+
+export function departure(overrides: Partial<Departure> = {}): Departure {
+  return {
+    tripId: '1040L23731C5',
+    nucleo: '10',
+    line: {
+      id: '10T0017C5',
+      name: 'C5',
+      color: '#FCB30C',
+      textColor: '#FFFFFF',
+    },
+    destination: 'Humanes',
+    scheduledAt: '2026-12-09T17:02:00Z',
+    delay: 180,
+    expectedAt: '2026-12-09T17:05:00Z',
+    canceled: false,
+    realtime: true,
+    ...overrides,
+  }
+}
+
+export function departures(list: Departure[]): DeparturesResponse {
+  return {
+    stop: { id: '18000', name: 'Madrid-Atocha Cercanías' },
+    generatedAt: '2026-12-09T17:04:20Z',
+    departures: list,
+  }
+}
+
+export function alert(overrides: Partial<Alert> = {}): Alert {
+  return {
+    id: 'AVISO_526429',
+    activeSince: '2026-12-09T05:00:00Z',
+    activeUntil: null,
+    cause: null,
+    effect: null,
+    header: null,
+    description:
+      'Por obras entre Atocha y Villaverde Bajo, los trenes de la línea C5 circulan con retrasos. #MadC5\n',
+    nucleos: ['10'],
+    lines: [
+      {
+        nucleo: '10',
+        name: 'C5',
+        color: '#FCB30C',
+        textColor: '#FFFFFF',
+        routeIds: ['10T0017C5', '10T0018C5'],
+      },
+    ],
+    stops: [],
+    ...overrides,
+  }
+}
+
+export function alerts(list: Alert[]): AlertsResponse {
+  return { feedTimestamp: '2026-12-09T17:04:10Z', alerts: list }
 }

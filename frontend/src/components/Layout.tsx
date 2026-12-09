@@ -9,12 +9,18 @@ export function Layout() {
   return (
     <div className="flex min-h-dvh flex-col bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
-        <nav className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3">
-          <NavLink to="/" className="text-lg font-bold tracking-tight">
+        <nav className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-1 px-4 py-3">
+          <NavLink to="/" className="mr-2 text-lg font-bold tracking-tight">
             anden
           </NavLink>
           <NavLink to="/" end className={linkClass}>
             Mapa
+          </NavLink>
+          <NavLink to="/estaciones" className={linkClass}>
+            Estaciones
+          </NavLink>
+          <NavLink to="/incidencias" className={linkClass}>
+            Incidencias
           </NavLink>
           <NavLink to="/acerca" className={linkClass}>
             Acerca de

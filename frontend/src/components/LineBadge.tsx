@@ -1,6 +1,9 @@
 import type { Line } from '../api/live'
 
-export function LineBadge({ line }: { line: Line | null }) {
+/** A line of a train, a departure or a notice. */
+type BadgeLine = Pick<Line, 'name' | 'color' | 'textColor'>
+
+export function LineBadge({ line }: { line: BadgeLine | null }) {
   if (!line) {
     return <span className="text-slate-600">Línea desconocida</span>
   }
