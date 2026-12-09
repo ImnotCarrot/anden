@@ -63,6 +63,7 @@ Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
   - Render free + Neon (1 GB) + Cloudflare Pages: Render se duerme a los 15 minutos y habría que mantenerlo despierto con un ping externo.
   - Mi PC o una Raspberry Pi con Cloudflare Tunnel: gratis, pero con huecos cuando esté apagado.
   - Google Cloud e2-micro: 1 GB de RAM.
+  - AWS Amplify, descartada (la miré el 2026-12-09). Su plan Basic cuesta 0 $ al mes, pero va sobre una cuenta de AWS, y sin tarjeta esa cuenta solo es gratis 6 meses. Pasado ese tiempo la suspenden y, si no pasas a un plan de pago, la acaban borrando. Aunque fuera gratis para siempre tampoco me vale: aloja frontends y un backend serverless que se duerme a los 5 minutos sin tráfico, no una JVM encendida todo el día. Y para el frontend ya tengo Cloudflare Pages.
   - Créditos de estudiante.
   - Como referencia de pago, un VPS de unos 4–5 €/mes.
 - **Preferencia:** Oracle Always Free. Si no sale, Render + Neon + Cloudflare Pages.
