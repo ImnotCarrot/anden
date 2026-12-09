@@ -236,6 +236,24 @@ Estados: **Propuesta** (pendiente de confirmar) · **Aceptada** · **Sustituida*
   - la web tendrá que presentar bien textos con etiquetas y en dos idiomas;
   - el filtro por estación hace una consulta indexada (`stop_time` por `stop_id`) en cada petición.
 
+## D-019 · Salud y métricas de los feeds
+- **Fecha:** 2026-12-09 · **Estado:** Aceptada
+- **Contexto:** Renfe no garantiza que los feeds estén siempre disponibles, y el lector conserva los últimos datos cuando uno falla (D-015). La API sigue respondiendo, pero con trenes que pueden estar desfasados. Hace falta verlo desde fuera, tanto para el despliegue (fase 5) como para avisar en la web.
+- **Opciones:**
+  - Salud: `DOWN` cuando un feed falla; **un estado propio `DEGRADED`** que siga respondiendo 200.
+  - Cuándo un feed está mal: por fallos seguidos o **por la antigüedad de sus datos**.
+  - Métricas: solo `/actuator/metrics` o añadir ya Prometheus.
+- **Decisión:**
+  - Componente `realtime` en `/actuator/health`, con el detalle de cada feed (antigüedad, última lectura, entidades, fallos seguidos y último error). Pasa a **`DEGRADED`** si los datos de algún feed tienen más de 5 minutos (`anden.realtime.stale-after`), contando desde la marca de tiempo que pone Renfe. Si un feed responde 304 indefinidamente, también acaba en `DEGRADED`, porque sus datos no se renuevan.
+  - `DEGRADED` responde **200** y va entre `DOWN` y `UP`: con `DOWN`, un balanceador sacaría de servicio una API que sigue siendo útil. Las sondas de liveness y readiness no lo tienen en cuenta.
+  - Antes de la primera lectura hay 5 minutos de margen desde el arranque. Con el sondeo desactivado (tests), el componente es `UNKNOWN` y no afecta al estado general.
+  - Métricas con Micrometer: `anden.realtime.reads` (lecturas por feed y resultado: `modified`, `not_modified` o `error`), `anden.realtime.feed.age`, `.entities` y `.failures` por feed, y `anden.gtfs.import` (duración) y `anden.gtfs.import.failures` para los horarios.
+  - Sin Prometheus de momento: no hay nada que lo lea. Se añadirá con el despliegue si hace falta.
+  - Los detalles de la salud son públicos (`show-details: always`): no contienen secretos y sirven para enseñar el estado de los datos.
+- **Consecuencias:**
+  - la web podrá avisar de que los datos están desfasados leyendo el mismo estado;
+  - un aviso de Renfe que no cambia no cuenta como desfasado, porque Renfe regenera los tres feeds cada pocos segundos aunque su contenido sea el mismo.
+
 ---
 
 ## Anexo A · Disponibilidad de datos abiertos de transporte (verificado 2026-12-07)

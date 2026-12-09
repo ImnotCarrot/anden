@@ -91,7 +91,7 @@ Ventana del 6 al 8 de diciembre. El feed empieza el día 7, así que el día 6 n
 | «No se podrá indicar, insinuar o sugerir que [el titular] participa, patrocina o apoya la reutilización […]» | Aviso «anden es un proyecto independiente, sin relación con Renfe». No se usa el logotipo de Renfe ni su identidad visual |
 | «Deben conservarse […] los metadatos sobre la fecha de actualización y las condiciones de reutilización […]» | Se guardan la fecha y el ETag de cada importación junto a los datos |
 
-- **Responsabilidad**: los datos se usan «bajo su propia cuenta y riesgo», y Renfe «no garantiza la continuidad en la puesta a disposición de los documentos». Por eso la web avisa de que la información es orientativa, y si un feed deja de responder, el estado de salud pasa a «degradado» (fase 2).
+- **Responsabilidad**: los datos se usan «bajo su propia cuenta y riesgo», y Renfe «no garantiza la continuidad en la puesta a disposición de los documentos». Por eso la web avisa de que la información es orientativa, y si un feed deja de responder, el estado de salud (`/actuator/health`) pasa a `DEGRADED` cuando sus datos tienen más de 5 minutos (D-019).
 - **Marco legal**: Ley 37/2007 de reutilización de la información del sector público y RD 1495/2011.
 
 ### Texto de atribución para la web
