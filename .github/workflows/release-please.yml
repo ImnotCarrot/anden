@@ -15,5 +15,8 @@ jobs:
     steps:
       - uses: googleapis/release-please-action@v5
         with:
+          # Own token: pull requests opened with the default GITHUB_TOKEN do not trigger the CI,
+          # and main requires it to pass (D-020).
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
