@@ -1,6 +1,7 @@
 package dev.anden.gtfs.realtime;
 
 import dev.anden.gtfs.realtime.RealtimeFeedClient.FetchResult;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -29,6 +30,7 @@ public class RealtimeFeeds {
   private final RealtimeProperties properties;
   private final Clock clock;
   private final ApplicationEventPublisher events;
+  private final MeterRegistry meters;
   private final ReentrantLock lock = new ReentrantLock();
   private final Map<FeedKind, FeedState> states = new EnumMap<>(FeedKind.class);
   private final AtomicReference<RealtimeSnapshot> current;
@@ -41,11 +43,13 @@ public class RealtimeFeeds {
       RealtimeFeedClient client,
       RealtimeProperties properties,
       Clock clock,
-      ApplicationEventPublisher events) {
+      ApplicationEventPublisher events,
+      MeterRegistry meters) {
     this.client = client;
     this.properties = properties;
     this.clock = clock;
     this.events = events;
+    this.meters = meters;
     for (FeedKind kind : FeedKind.values()) {
       states.put(kind, new FeedState(kind));
     }
@@ -106,6 +110,7 @@ public class RealtimeFeeds {
         entities = store(state.kind, modified);
         changed = true;
       }
+      count(state.kind, changed ? "modified" : "not_modified");
       if (before.consecutiveFailures() > 0) {
         log.info("{} feed recovered after {} failures", state.kind, before.consecutiveFailures());
       }
@@ -113,6 +118,7 @@ public class RealtimeFeeds {
       state.nextAttemptAt = now.plus(max(properties.interval(), result.maxAge().orElse(null)));
       return changed;
     } catch (RuntimeException e) {
+      count(state.kind, "error");
       int failures = before.consecutiveFailures() + 1;
       Duration wait = backoff(failures);
       String error = e.getMessage() != null ? e.getMessage() : e.toString();
@@ -133,6 +139,10 @@ public class RealtimeFeeds {
       }
       return false;
     }
+  }
+
+  private void count(FeedKind kind, String outcome) {
+    meters.counter("anden.realtime.reads", "feed", kind.id(), "outcome", outcome).increment();
   }
 
   private int store(FeedKind kind, FetchResult.Modified modified) {

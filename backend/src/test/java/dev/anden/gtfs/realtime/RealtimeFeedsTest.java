@@ -9,6 +9,7 @@ import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMoc
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -29,12 +30,15 @@ class RealtimeFeedsTest {
 
   private final MutableClock clock = new MutableClock(START);
   private final List<Object> events = new ArrayList<>();
+  private final SimpleMeterRegistry meters = new SimpleMeterRegistry();
   private RealtimeFeeds feeds;
 
   @BeforeEach
   void setUp() {
     RealtimeProperties properties = RealtimeFeedClientTest.properties(renfe.baseUrl());
-    feeds = new RealtimeFeeds(new RealtimeFeedClient(properties), properties, clock, events::add);
+    feeds =
+        new RealtimeFeeds(
+            new RealtimeFeedClient(properties), properties, clock, events::add, meters);
     for (FeedKind kind : FeedKind.values()) {
       serve(kind);
     }
@@ -78,6 +82,30 @@ class RealtimeFeedsTest {
     assertThat(failed.lastError()).contains("503");
     assertThat(failed.lastSuccessAt()).isNull();
     assertThat(failed.lastAttemptAt()).isEqualTo(START);
+  }
+
+  @Test
+  void countsReadsByOutcome() {
+    renfe.stubFor(get("/trip_updates.pb").willReturn(aResponse().withStatus(503)));
+    feeds.poll();
+    renfe.stubFor(get("/" + FeedKind.ALERTS.path()).willReturn(aResponse().withStatus(304)));
+    clock.advance(Duration.ofSeconds(30));
+    feeds.poll();
+
+    assertThat(reads(FeedKind.VEHICLE_POSITIONS, "modified")).isEqualTo(2);
+    assertThat(reads(FeedKind.TRIP_UPDATES, "error")).isEqualTo(1);
+    assertThat(reads(FeedKind.ALERTS, "modified")).isEqualTo(1);
+    assertThat(reads(FeedKind.ALERTS, "not_modified")).isEqualTo(1);
+  }
+
+  private double reads(FeedKind kind, String outcome) {
+    var counter =
+        meters
+            .find("anden.realtime.reads")
+            .tag("feed", kind.id())
+            .tag("outcome", outcome)
+            .counter();
+    return counter == null ? 0 : counter.count();
   }
 
   @Test
