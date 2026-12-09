@@ -124,4 +124,5 @@ Ventana del 6 al 8 de diciembre. El feed empieza el día 7, así que el día 6 n
 | dBus Donostia (GTFS-RT) | `https://opendata.euskadi.eus/transport/moveuskadi/dbus/gtfsrt_dbus_vehicle_positions.pb` | 200 (redirige a S3) |
 | Bilbobus | misma ruta con `bilbobus` | 200 pero vacío |
 | Bizkaibus | misma ruta con `bizkaibus` | 403 |
+| Málaga, posiciones (CSV municipal) | `datosabiertos.malaga.eu/…/lineasyubicaciones.csv` | 200, se actualiza cada minuto, CC BY 4.0 |
 | Bus y tranvía de Murcia | Punto de Acceso Nacional (`nap.transportes.gob.es`) | Solo horarios, con registro; sin tiempo real |

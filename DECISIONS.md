@@ -1,72 +1,28 @@
 # Registro de decisiones — anden
 
-Aquí apunto cada decisión técnica con su fecha, el contexto, las opciones que barajé, lo que elegí y lo que implica. No borro ninguna: si cambio de idea, añado otra entrada que la sustituye y marco la antigua como «Sustituida por D-xxx».
+Aquí apunto cada decisión técnica con su fecha, el contexto, las opciones que barajé, lo que elegí y lo que implica. No borro ninguna: si cambio de idea, añado otra entrada que la sustituye y marco la antigua como «Sustituida por D-xxx». Las antiguas D-002 a D-005 (ramas, commits, versiones y repositorio) las junté en D-001 el 2026-12-09, y por eso la numeración salta.
 
 Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
 
 ---
 
-## D-001 · Ubicación y estructura de carpetas
+## D-001 · Flujo de trabajo
 - **Fecha:** 2026-12-07 · **Estado:** Aceptada
-- **Contexto:** empiezo proyectos de portafolio aparte de JobHunter.
-- **Decisión:** todos mis proyectos viven en `C:\Users\nac3k\DevProjects\<Proyecto>`, cada uno con su repositorio. Moví JobHunter a `DevProjects\JobHunter`. Este lo llamé `Alpha` hasta tener claro qué iba a construir; el nombre definitivo lo decidiría más adelante (renombrar la carpeta y el repo de GitHub no afecta al historial).
-- **Actualización (2026-12-07):** el proyecto se llama **anden**. La carpeta pasa a `DevProjects\anden` y el repositorio a `ImnotCarrot/anden`.
+- **Ramas:** GitHub Flow. Ramas cortas `tipo/descripcion` que entran en `main` por PR, con el CI en verde, enlazando su issue (`Closes #n`). Integro con «Rebase and merge» para que `main` quede lineal. `main` está protegida: PR obligatorio, CI en verde, historial lineal y sin force-push. Git Flow (`develop`, `release/*`) sobra para un proyecto de este tamaño.
+- **Commits:** Conventional Commits en inglés (`tipo(ámbito): resumen`, 72 caracteres como mucho), un cambio lógico por commit y que compile por sí solo. Lo comprueba un hook `commit-msg` (commitlint con lefthook, que funciona igual en Windows sin scripts de shell) y otra vez el CI.
+- **Versiones:** SemVer, en `0.x` hasta el despliegue. release-please genera el `CHANGELOG.md` a partir de los commits y crea la etiqueta y la release al integrar su PR.
+- **Repositorio:** licencia MIT, `.gitattributes` con `eol=lf` (desarrollo en Windows y despliego en Linux), Dependabot para las dependencias y gitleaks en el CI.
 
-## D-002 · Flujo de ramas: GitHub Flow con PR obligatorio
+## D-006 · Alcance: Cercanías de Renfe
 - **Fecha:** 2026-12-07 · **Estado:** Aceptada
-- **Contexto:** el historial de git forma parte del portafolio. Quiero que quien lo mire vea cómo fui construyendo el proyecto, y no un único commit gigante.
-- **Opciones:**
-  - Git Flow (`develop`, `release/*`, `hotfix/*`): demasiada ceremonia para una sola persona.
-  - Commits directos a `main`: no queda rastro de revisión ni de CI por cambio.
-  - GitHub Flow: `main` siempre desplegable y ramas cortas que entran por pull request.
-- **Decisión:** GitHub Flow.
-  - Ramas `tipo/descripcion-corta` (`feat/gtfs-static-import`, `fix/delay-timezone`, `docs/adr-storage`, `chore/ci-cache`) que duran horas o pocos días.
-  - Cada rama acaba en un PR con descripción (qué, por qué, cómo probarlo y capturas si toca la interfaz) que enlaza su issue (`Closes #12`).
-  - Integro con «Rebase and merge», así `main` queda lineal y conserva los commits pequeños de cada PR. Antes de abrir el PR limpio la rama con `git rebase -i main` (junto los «wip»).
-  - `main` está protegida en GitHub: PR obligatorio, CI en verde, historial lineal y sin force-push.
-- **Consecuencias:** cada funcionalidad pasa por issue → rama → PR → CI → merge, y todo se ve en GitHub. Intento que cada PR sea un cambio revisable de menos de 400 líneas.
-
-## D-003 · Commits: Conventional Commits
-- **Fecha:** 2026-12-07 · **Estado:** Aceptada
-- **Decisión:**
-  - Formato `tipo(ámbito): resumen`, en inglés, en imperativo y con 72 caracteres como mucho. Tipos: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore` y `style`. Si un cambio rompe la compatibilidad, lo marco con `!` o con el pie `BREAKING CHANGE:`.
-  - En el cuerpo explico el porqué; el qué ya está en el diff.
-  - Commits atómicos: un cambio lógico por commit, que compile y pase los tests por sí solo, para poder usar `git bisect`. El código, los tests y la documentación de una misma funcionalidad van juntos.
-  - Lo valido en local con un hook `commit-msg` (commitlint + lefthook) y también en el CI. Elegí lefthook en vez de husky porque es un único binario, no necesita scripts de shell y funciona igual en Windows.
-  - Nunca subo secretos: `.env` está en `.gitignore` y el CI pasa gitleaks.
-- **Consecuencias:** el changelog sale solo (D-004) y el historial se puede leer como un diario técnico.
-
-## D-004 · Versionado y releases
-- **Fecha:** 2026-12-07 · **Estado:** Aceptada
-- **Decisión:** uso SemVer y me quedo en `0.x` hasta terminar el MVP. release-please (una GitHub Action) mantiene un PR de release con el `CHANGELOG.md` generado a partir de los commits; cuando lo integro, crea la etiqueta `vX.Y.Z` y la release en GitHub. Cada fase del plan es un milestone de GitHub.
-
-## D-005 · Configuración del repositorio
-- **Fecha:** 2026-12-07 · **Estado:** Aceptada
-- **Decisión:**
-  - Repositorio público en GitHub, con licencia MIT.
-  - Un `README.md` con la demo, capturas o un GIF, qué problema resuelve, la arquitectura en un diagrama, el stack, cómo arrancarlo con un comando (`docker compose up`) y las decisiones clave (enlace a este fichero).
-  - `.gitattributes` con `* text=auto eol=lf`, porque desarrollo en Windows y despliego en Linux, y un `.editorconfig`.
-  - Plantillas de issue (bug o funcionalidad) y de PR en `.github/`.
-  - Dependabot (o Renovate) para las dependencias.
-  - CI en GitHub Actions en cada PR: lint, tests (unitarios, de integración con Testcontainers y e2e con Playwright), build de las imágenes Docker y gitleaks.
-  - Issues y un tablero de GitHub Projects, para que la planificación también esté a la vista.
-  - Commits firmados con SSH, que GitHub marca como «Verified». Es opcional, pero me parece buena idea.
-- **Consecuencias:** aunque lo mantenga yo solo, el repo trabaja como lo haría un equipo.
-
-## D-006 · Qué proyecto construir
-- **Fecha:** 2026-12-07 · **Estado:** Aceptada
-- **Contexto:** dudaba entre la opción 5 (gastos compartidos offline-first, PWA + CRDT) y la 10 (transporte público en tiempo real con datos abiertos). La 1 (planificador de turnos) la aparqué: no hay datos reales públicos y solo podría enseñarla con datos inventados.
-- **Comprobación de fuentes para la opción 10:** hice peticiones reales el 2026-12-07 (ver el anexo).
-- **Preferencia:** la opción 10.
-  - Los datos son reales, están vivos las 24 h y los he comprobado.
-  - Para ver que funciona basta con abrir la web.
-  - Va acumulando un histórico propio de puntualidad que no existe en ningún otro sitio.
-  - La 5 tiene el mismo problema que la 1 (sin usuarios reales, la demo usa datos inventados) y además más riesgo técnico.
-- **Decisión:** la opción 10, con el nombre **anden**. Empiezo solo con Renfe Cercanías, que cubre toda España, y más adelante añadiré otros operadores (EMT Málaga, dBus).
+- **Contexto:** quería un proyecto con datos reales que cambien solos, y no uno que solo funcione con datos de ejemplo. Antes de decidirme hice peticiones reales a varias fuentes de transporte en España (ver `docs/DATA_SOURCES.md`).
+- **Decisión:** Cercanías de Renfe en tiempo real, con el nombre **anden**.
+  - Los feeds GTFS-RT son abiertos, sin clave, cubren toda España y están vivos las 24 h.
+  - Cruzando posiciones y retrasos con los horarios puedo ir guardando un histórico de puntualidad, que Renfe no publica.
+- **Consecuencias:** empiezo solo con Renfe. EMT Málaga y dBus también tienen GTFS-RT abierto y quedan como candidatas para más adelante.
 
 ## D-007 · Stack
 - **Fecha:** 2026-12-07 · **Estado:** Aceptada (la versión de Spring Boot la sustituye D-011)
-- **Contexto:** quiero que el proyecto demuestre un nivel con el que encontrar trabajo en España. Ya conozco Java (DAM, PlayMatch).
 - **Opciones:**
   - Backend: Java + Spring Boot, Kotlin + Spring Boot o Go.
   - Frontend: React, Angular o Vue.
@@ -75,11 +31,9 @@ Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
   - Frontend: React 19 + TypeScript + Vite, con TanStack Query, MapLibre GL (react-map-gl), Tailwind y Recharts.
   - Tiempo real hacia el navegador: Server-Sent Events.
 - **Por qué:**
-  - Java con Spring es lo que más se pide en España, tanto en consultoras como en producto.
-  - React tiene el mejor ecosistema de mapas.
+  - Spring Boot me da de serie lo que necesito (planificación de tareas, JDBC, Actuator, OpenAPI), y los virtual threads simplifican tener muchas conexiones SSE abiertas.
+  - React tiene el mejor ecosistema de mapas; Angular y Vue tienen menos librerías para MapLibre.
   - SSE me basta para un flujo en un solo sentido, y el navegador reconecta solo.
-  - Descarté Go porque sería un lenguaje nuevo para mí y se pide menos para perfiles junior.
-  - Y Angular, porque tiene menos librerías para mapas.
 - **Consecuencias:** las versiones exactas las saco de start.spring.io y de npm al crear cada proyecto, no de memoria.
 
 ## D-008 · PostgreSQL sin extensiones
@@ -154,7 +108,7 @@ Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
 
 ## D-014 · Convenciones de la API REST
 - **Fecha:** 2026-12-07 · **Estado:** Aceptada
-- **Contexto:** la API la va a usar el frontend (fase 3) y cualquiera que la explore desde el portafolio, así que prefiero fijar las convenciones antes del primer endpoint.
+- **Contexto:** la API la va a usar el frontend (fase 3) y cualquiera que quiera consumirla, así que prefiero fijar las convenciones antes del primer endpoint.
 - **Decisión:**
   - Rutas bajo `/api`, en inglés y en plural (`/api/routes`, `/api/stops`). La excepción es `nucleos`, un término de Renfe que no tiene buena traducción.
   - Las respuestas tienen su propia forma pública (records en `api`) y no exponen las filas de la BD. Traduzco los códigos GTFS a valores legibles (`route_type` 3 → `"mode": "bus"`, `wheelchair_boarding` → `accessible: true/false/null`) y pongo `#` a los colores.
@@ -213,7 +167,6 @@ Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
   - Para saber qué paradas ha pasado uso la posición del tren. Si no la tengo, la parada que predice el `TripUpdate`, y si tampoco, el reloj.
   - El panel de salidas busca desde 2 h antes hasta 3 h después y ordena por hora estimada. Quito los trenes cuya hora estimada ya pasó, así que un tren con retraso sigue en el panel hasta que sale. Los cancelados se ven hasta su hora prevista.
   - Un retraso `null` quiere decir «Renfe todavía no dice nada» (suele pasar con trenes que aún no han salido), que no es lo mismo que `0` («en hora»).
-  - Reparto el #17 en dos PRs, viajes y salidas por un lado e incidencias por otro, para que cada uno se pueda revisar bien (D-002).
 - **Consecuencias:**
   - la hora estimada de las paradas lejanas puede ser optimista o pesimista según el tren recupere o pierda tiempo, así que en la web la presentaré como estimación;
   - el histórico de puntualidad (fase 4) no usa estas estimaciones, sino los retrasos que observo cuando el tren pasa por cada parada.
@@ -249,14 +202,14 @@ Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
   - Al arrancar dejo 5 minutos de margen hasta la primera lectura. Con el sondeo desactivado (en los tests), el componente sale `UNKNOWN` y no afecta al estado general.
   - Métricas con Micrometer: `anden.realtime.reads` (lecturas por feed y resultado: `modified`, `not_modified` o `error`), `anden.realtime.feed.age`, `.entities` y `.failures` por feed, y `anden.gtfs.import` (duración) y `anden.gtfs.import.failures` para los horarios.
   - De momento no añado Prometheus, porque no hay nada que lo lea. Lo pondré con el despliegue si me hace falta.
-  - Los detalles de la salud son públicos (`show-details: always`): no tienen secretos y sirven para enseñar el estado de los datos.
+  - Los detalles de la salud son públicos (`show-details: always`): no tienen secretos y la web los necesita para avisar de que los datos están desfasados.
 - **Consecuencias:**
   - la web podrá avisar de que los datos están desfasados leyendo ese mismo estado;
   - un aviso de Renfe que no cambia no cuenta como desfasado, porque Renfe regenera los tres feeds cada pocos segundos aunque el contenido sea el mismo.
 
 ## D-020 · Token propio para release-please
 - **Fecha:** 2026-12-09 · **Estado:** Aceptada
-- **Contexto:** release-please (D-004) abría su PR con el `GITHUB_TOKEN` del workflow, y GitHub no lanza workflows por lo que hace ese token. El PR de la release se quedaba sin CI, y como la regla de `main` exige que pase, no lo podía integrar.
+- **Contexto:** release-please (D-001) abría su PR con el `GITHUB_TOKEN` del workflow, y GitHub no lanza workflows por lo que hace ese token. El PR de la release se quedaba sin CI, y como la regla de `main` exige que pase, no lo podía integrar.
 - **Opciones:**
   - Un token *fine-grained* propio para release-please.
   - Dejar que los administradores se salten la regla, lo que deja `main` sin protección para quien integra.
@@ -300,7 +253,6 @@ Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
   - El núcleo y el tren seleccionado van en la URL (`?nucleo=51&tren=…`), así que se pueden compartir y el botón «atrás» funciona. Por defecto abro Madrid.
   - Encuadro el mapa con las estaciones del núcleo (`/api/stops`), sin coordenadas escritas a mano.
   - MapLibre se carga aparte (`lazy`), porque ocupa 1,1 MB de los 1,5 MB del build. Le indico dónde está su *worker* con la prop `workerUrl`, porque lo busca junto a su propio módulo y Vite lo sirve desde otro sitio.
-  - Reparto el #7 en dos PRs, como hice con el #17 (D-017): primero el mapa, los trenes y el panel, y después los trazados, que necesitan cambios en el backend.
 - **Consecuencias:**
   - como jsdom no tiene WebGL, en los tests sustituyo el mapa por una lista de trenes. El mapa de verdad lo probarán los E2E (#9);
   - si OpenFreeMap deja de funcionar, la web sigue mostrando los trenes sin mapa de fondo y me basta con cambiar la URL del estilo. Su instancia pública no tiene SLA.
@@ -321,33 +273,4 @@ Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
 - **Consecuencias:**
   - el trazado de Madrid ocupa 44 KB (12 KB con gzip) y el de Rodalies, 97 KB;
   - 68 viajes de la ventana no tienen trazado (son de 2 líneas). Esas líneas no se dibujan, pero sus trenes sí aparecen;
-  - si Renfe cambiara la forma de nombrar los `_INV`, se dibujarían los dos sentidos uno encima del otro, y ya está.
-
----
-
-## Anexo A · Disponibilidad de datos abiertos de transporte (lo comprobé el 2026-12-07)
-
-Todas las peticiones las hice con un User-Agent identificable y sin claves. El «tamaño» es lo que descargué en ese momento.
-
-| Fuente | Endpoint | Resultado | Notas |
-|---|---|---|---|
-| Renfe Cercanías — posiciones (GTFS-RT) | `https://gtfsrt.renfe.com/vehicle_positions.pb` (y `.json`) | 200, ~35 KB pb / ~157 KB json | 407 trenes en toda España; datos de hace 6 s; `Cache-Control: max-age=30`. Incluye los núcleos de Murcia/Alicante |
-| Renfe Cercanías — retrasos (GTFS-RT) | `https://gtfsrt.renfe.com/trip_updates.pb` | 200, ~29 KB | Lo necesito para calcular la puntualidad |
-| Renfe Cercanías — avisos (GTFS-RT) | `https://gtfsrt.renfe.com/alerts.pb` | 200, ~31 KB | Incidencias |
-| Renfe Cercanías — horarios (GTFS) | `https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip` | 200, zip | Hay quejas de que faltan trenes de Rodalies (RG1, RT2) |
-| EMT Málaga — posiciones (GTFS-RT) | `https://gtfs.emtmalaga.es/GTFSRTapi/api/vehicleposition` | 200, ~12 KB | Sin token |
-| EMT Málaga — retrasos (GTFS-RT) | `https://gtfs.emtmalaga.es/GTFSRTapi/api/tripupdate` | 200, ~34 KB | Sin token |
-| EMT Málaga — horarios (GTFS) | `https://gtfs.emtmalaga.es/GTFS/google_transit.zip` | 200, 6,7 MB | |
-| Málaga — posiciones (CSV municipal) | `datosabiertos.malaga.eu/…/lineasyubicaciones.csv` | 200, se actualiza cada minuto | CC BY 4.0. Una alternativa sencilla |
-| dBus Donostia — posiciones (GTFS-RT) | `opendata.euskadi.eus/transport/moveuskadi/dbus/gtfsrt_dbus_vehicle_positions.pb` | 200 (redirige a S3), ~8 KB | El robots.txt no lo prohíbe |
-| Bilbobus — posiciones | misma ruta con `bilbobus` | 200 pero 0 bytes | Vacío en ese momento, no me fío |
-| Bizkaibus — posiciones | misma ruta con `bizkaibus` | 403 | No disponible |
-| Murcia ciudad (bus y tranvía) | NAP (`nap.transportes.gob.es`) | Solo horarios (GTFS estático), con registro | Sin tiempo real público |
-
-Lo que me quedaba pendiente antes de implementar:
-- leer y apuntar la licencia y las condiciones de uso de Renfe Data y de EMT Málaga (los catálogos indican CC BY 4.0, así que hay que citar la fuente);
-- el `robots.txt` de `gtfsrt.renfe.com` devuelve una página de «Request Rejected» de su cortafuegos y no un robots.txt de verdad.
-
-Ritmo de consulta: una vez cada 30 s como mucho, que es lo que indica la propia caché de Renfe.
-
-Fuentes que consulté: data.renfe.com (dataset «Ubicación de los vehículos», GTFS-RT), mobilitydatabase.org, transit.land, datosabiertos.malaga.eu, opendata.euskadi.eus y pysae.com (un artículo sobre GTFS-RT en España).
+  - si Renfe cambiara la forma de nombrar los `_INV`, se dibujarían los dos sentidos uno encima del otro, sin más efecto.

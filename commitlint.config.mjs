@@ -1,4 +1,4 @@
-// Conventional Commits, see DECISIONS.md (D-003).
+// Conventional Commits, see DECISIONS.md (D-001).
 export default {
   extends: ['@commitlint/config-conventional'],
   rules: {
