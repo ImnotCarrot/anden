@@ -3,6 +3,7 @@ import { lazy, Suspense } from 'react'
 import { useSearchParams } from 'react-router'
 import type { LiveResponse } from '../api/live'
 import { nucleosQuery } from '../api/nucleos'
+import { shapesQuery } from '../api/shapes'
 import { stopsQuery } from '../api/stops'
 import { DelayLegend } from '../components/DelayLegend'
 import { NucleoSelect } from '../components/NucleoSelect'
@@ -23,6 +24,7 @@ export function LivePage() {
 
   const nucleos = useQuery(nucleosQuery)
   const stops = useQuery(stopsQuery(nucleo))
+  const shapes = useQuery(shapesQuery(nucleo))
   const { live, connection } = useLiveTrains(nucleo)
   const trains = live?.trains ?? []
 
@@ -69,6 +71,7 @@ export function LivePage() {
         >
           <TrainMap
             trains={trains}
+            shapes={shapes.data ?? null}
             bounds={stops.data ? boundsOf(stops.data) : null}
             selected={selected}
             onSelect={(tripId) => update({ tren: tripId })}

@@ -32,6 +32,13 @@ describe('LivePage', () => {
     )
   })
 
+  it('draws the lines of the núcleo', async () => {
+    renderApp('/')
+
+    const map = await screen.findByTestId('map')
+    await vi.waitFor(() => expect(map.dataset.lines).toBe('C5'))
+  })
+
   it('opens the panel of the clicked train and keeps it in the URL', async () => {
     const { router } = renderApp('/')
 

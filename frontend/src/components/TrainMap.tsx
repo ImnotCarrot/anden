@@ -11,6 +11,7 @@ import Map, {
   type MapRef,
 } from 'react-map-gl/maplibre'
 import type { Train } from '../api/live'
+import type { Shapes } from '../api/shapes'
 import { DELAY_LEVELS } from '../live/delay'
 import { SPAIN, trainsToGeoJson, type Bounds } from '../live/geo'
 import { mapStyleQuery, STYLE_URL } from '../live/mapStyle'
@@ -33,6 +34,8 @@ const levelColor: ExpressionSpecification = [
 
 export interface TrainMapProps {
   trains: Train[]
+  /** Track of each line, drawn under the trains; null while loading. */
+  shapes: Shapes | null
   /** Area to show; the map moves there when it changes. */
   bounds: Bounds | null
   selected: string | null
@@ -40,11 +43,12 @@ export interface TrainMapProps {
 }
 
 /**
- * Trains as circles: the fill is the delay, the ring is the line colour.
+ * Lines as their track and trains as circles on top: the fill is the delay, the ring is the line colour.
  * Loaded lazily, because MapLibre is most of the bundle.
  */
 export default function TrainMap({
   trains,
+  shapes,
   bounds,
   selected,
   onSelect,
@@ -95,6 +99,28 @@ export default function TrainMap({
       style={{ width: '100%', height: '100%' }}
     >
       <NavigationControl showCompass={false} />
+      {shapes && (
+        <Source id="shapes" type="geojson" data={shapes}>
+          <Layer
+            id="shapes"
+            type="line"
+            layout={{ 'line-join': 'round', 'line-cap': 'round' }}
+            paint={{
+              'line-color': ['coalesce', ['get', 'color'], '#64748b'],
+              'line-width': [
+                'interpolate',
+                ['linear'],
+                ['zoom'],
+                6,
+                1.5,
+                12,
+                4,
+              ],
+              'line-opacity': 0.7,
+            }}
+          />
+        </Source>
+      )}
       <Source id="trains" type="geojson" data={data}>
         <Layer
           id={TRAINS_LAYER}
