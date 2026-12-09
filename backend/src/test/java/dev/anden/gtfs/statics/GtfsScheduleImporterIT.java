@@ -68,7 +68,7 @@ class GtfsScheduleImporterIT {
   void keepsOnlyTripsOfYesterdayTodayAndTomorrow() {
     ImportResult result = importer.importFeed(feed, WINDOW);
 
-    assertThat(result).isEqualTo(new ImportResult(WINDOW, 2, 21, 5, 55));
+    assertThat(result).isEqualTo(new ImportResult(WINDOW, 2, 21, 5, 55, 2));
     assertThat(
             jdbc.sql("SELECT trip_id || '@' || service_date FROM trip ORDER BY 1")
                 .query(String.class)
@@ -79,6 +79,36 @@ class GtfsScheduleImporterIT {
             "4141M84929C2@2026-12-08",
             "4142X24700C1@2026-12-09",
             "4142X84929C2@2026-12-09");
+  }
+
+  @Test
+  void keepsTheThinnedShapesOfTheWindowsTrips() {
+    importer.importFeed(feed, WINDOW);
+
+    // The fixture has 41_C1 and 41_C2 (2 147 and 2 237 points) and their _INV twins, which no
+    // trip of the window uses.
+    record Shape(String id, int points, int lastSeq, double firstLat, double lastLon) {}
+    List<Shape> shapes =
+        jdbc.sql(
+                """
+                SELECT shape_id, count(*), max(seq),
+                       (array_agg(lat ORDER BY seq))[1], (array_agg(lon ORDER BY seq DESC))[1]
+                FROM shape_point GROUP BY shape_id ORDER BY shape_id
+                """)
+            .query((rs, n) ->
+                new Shape(
+                    rs.getString(1), rs.getInt(2), rs.getInt(3), rs.getDouble(4), rs.getDouble(5)))
+            .list();
+
+    assertThat(shapes).extracting(Shape::id).containsExactly("41_C1", "41_C2");
+    assertThat(shapes)
+        .allSatisfy(shape -> {
+          assertThat(shape.points()).isBetween(10, 500);
+          assertThat(shape.lastSeq()).isEqualTo(shape.points() - 1);
+        });
+    // The ends are kept as they are in shapes.txt.
+    assertThat(shapes.getFirst().firstLat()).isEqualTo(37.9746865);
+    assertThat(shapes.getFirst().lastLon()).isEqualTo(-0.495765);
   }
 
   @Test

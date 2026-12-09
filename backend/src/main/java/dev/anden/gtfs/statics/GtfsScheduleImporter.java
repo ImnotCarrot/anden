@@ -9,9 +9,11 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.zip.ZipFile;
 import javax.sql.DataSource;
 import org.postgresql.PGConnection;
@@ -32,7 +34,12 @@ import org.springframework.transaction.support.TransactionTemplate;
 class GtfsScheduleImporter {
 
   private static final Logger log = LoggerFactory.getLogger(GtfsScheduleImporter.class);
-  private static final List<String> TABLES = List.of("route", "stop", "trip", "stop_time");
+
+  /** Shapes are drawn on a map of a whole núcleo: 10 m is below a pixel there (D-023). */
+  static final double SHAPE_TOLERANCE_METRES = 10;
+
+  private static final List<String> TABLES =
+      List.of("route", "stop", "trip", "stop_time", "shape_point");
 
   private final DataSource dataSource;
   private final JdbcClient jdbc;
@@ -64,13 +71,14 @@ class GtfsScheduleImporter {
     transaction.executeWithoutResult(status -> swap(feed, result, started));
     truncateStaging();
     log.info(
-        "Imported GTFS {}..{}: {} routes, {} stops, {} trips, {} stop times",
+        "Imported GTFS {}..{}: {} routes, {} stops, {} trips, {} stop times, {} shapes",
         window.start(),
         window.end(),
         result.routes(),
         result.stops(),
         result.trips(),
-        result.stopTimes());
+        result.stopTimes(),
+        result.shapes());
     return result;
   }
 
@@ -120,6 +128,7 @@ class GtfsScheduleImporter {
 
       // trip_id -> service dates in the window; trips outside it are skipped entirely.
       Map<String, Set<LocalDate>> tripDates = new HashMap<>();
+      Set<String> shapeIds = new HashSet<>();
       int trips;
       try (CopyWriter out =
           new CopyWriter(
@@ -137,6 +146,10 @@ class GtfsScheduleImporter {
               }
               String tripId = row.required("trip_id");
               tripDates.put(tripId, dates);
+              String shapeId = row.get("shape_id");
+              if (shapeId != null) {
+                shapeIds.add(shapeId);
+              }
               for (LocalDate date : dates) {
                 out.row(
                     tripId,
@@ -183,12 +196,48 @@ class GtfsScheduleImporter {
             });
         stopTimes = out.rows();
       }
-      return new ImportResult(window, routes, stops, trips, stopTimes);
+      int shapes = loadShapes(zip, pg, shapeIds);
+      return new ImportResult(window, routes, stops, trips, stopTimes, shapes);
     }
   }
 
+  /**
+   * shapes.txt is optional in GTFS. Only the shapes of the window's trips are kept, thinned with
+   * {@link Polyline}; {@code seq} is renumbered from 0 after thinning.
+   */
+  private static int loadShapes(ZipFile zip, PGConnection pg, Set<String> shapeIds)
+      throws SQLException {
+    Map<String, TreeMap<Integer, GeoPoint>> shapes = new HashMap<>();
+    GtfsTable.forEachIfPresent(
+        zip,
+        "shapes.txt",
+        row -> {
+          String shapeId = row.required("shape_id");
+          if (!shapeIds.contains(shapeId)) {
+            return;
+          }
+          GeoPoint point =
+              new GeoPoint(
+                  Double.parseDouble(row.required("shape_pt_lat")),
+                  Double.parseDouble(row.required("shape_pt_lon")));
+          shapes
+              .computeIfAbsent(shapeId, id -> new TreeMap<>())
+              .put(Integer.parseInt(row.required("shape_pt_sequence")), point);
+        });
+    try (CopyWriter out = new CopyWriter(pg, "shape_point_staging", "shape_id, seq, lat, lon")) {
+      for (var shape : shapes.entrySet()) {
+        List<GeoPoint> points =
+            Polyline.simplify(List.copyOf(shape.getValue().values()), SHAPE_TOLERANCE_METRES);
+        for (int seq = 0; seq < points.size(); seq++) {
+          out.row(shape.getKey(), seq, points.get(seq).lat(), points.get(seq).lon());
+        }
+      }
+    }
+    return shapes.size();
+  }
+
   private void swap(GtfsFeed feed, ImportResult result, Instant started) {
-    jdbc.sql("TRUNCATE route, stop, trip, stop_time, stop_nucleo").update();
+    jdbc.sql("TRUNCATE route, stop, trip, stop_time, shape_point, stop_nucleo").update();
     for (String table : TABLES) {
       jdbc.sql("INSERT INTO " + table + " SELECT * FROM " + table + "_staging").update();
     }
@@ -223,7 +272,10 @@ class GtfsScheduleImporter {
   }
 
   private void truncateStaging() {
-    jdbc.sql("TRUNCATE route_staging, stop_staging, trip_staging, stop_time_staging").update();
+    jdbc.sql(
+            "TRUNCATE route_staging, stop_staging, trip_staging, stop_time_staging,"
+                + " shape_point_staging")
+        .update();
   }
 
   private static GtfsTime parseTime(GtfsTable.Row row, String column) {
