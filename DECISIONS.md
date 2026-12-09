@@ -266,6 +266,25 @@ Estados: **Propuesta** (pendiente de confirmar) · **Aceptada** · **Sustituida*
   - el PR de la release pasa el mismo CI que el resto y se integra igual;
   - el token caduca al año (diciembre de 2027) y hay que renovarlo. Si caduca, el workflow de release falla y se ve en Actions.
 
+## D-021 · Herramientas del frontend
+- **Fecha:** 2026-12-09 · **Estado:** Aceptada
+- **Contexto:** empieza la fase 3. D-007 fijó React 19, TypeScript, Vite, TanStack Query y Tailwind. Falta elegir el resto: router, linter, formateador y cómo probar sin red. La plantilla oficial de Vite (`create-vite` 9.4) ya trae **TypeScript 7** y **oxlint** en lugar de ESLint.
+- **Opciones:**
+  - Linter: ESLint con typescript-eslint, o **oxlint**. typescript-eslint 8.75 solo admite TypeScript hasta la 6.0, así que con ESLint habría que bajar a TypeScript 6.
+  - Router: **React Router** (modo librería) o TanStack Router.
+  - Tests: Vitest con **MSW** o simulando `fetch` a mano.
+- **Decisión:**
+  - **TypeScript 7** en modo estricto (más `noUncheckedIndexedAccess`) y **oxlint** con los avisos tratados como errores. Si typescript-eslint admite TypeScript 7 y oxlint se queda corto, se reconsidera.
+  - **Prettier**, con el plugin de Tailwind para ordenar las clases.
+  - **React Router** en modo librería (`createBrowserRouter`): es lo más conocido y la app tiene pocas rutas. Sin SSR, porque la API ya da los datos y la web es una SPA.
+  - **Tailwind 4** con su plugin de Vite, sin fichero de configuración.
+  - **Vitest + Testing Library + MSW**: los tests montan la app entera con un router en memoria y MSW responde a `/api`. Una petición sin handler hace fallar el test, igual que en el backend no se sale a la red.
+  - En desarrollo, Vite redirige `/api` y `/actuator` al backend (`:8080`): el navegador ve un solo origen, como en producción, y no hace falta CORS.
+  - Los tipos de la API se escriben a mano de momento. Se generarán desde `/api/docs` (D-014) cuando haya más endpoints en uso.
+- **Consecuencias:**
+  - el CI tiene un job `Frontend` (formato, lint, tipos, build y tests con cobertura) que pasa a ser obligatorio en `main`;
+  - oxlint no tiene todas las reglas de ESLint, aunque sí las de React y hooks que importan aquí.
+
 ---
 
 ## Anexo A · Disponibilidad de datos abiertos de transporte (verificado 2026-12-07)

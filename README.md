@@ -58,7 +58,21 @@ Requisitos: Java 21, Node 22+ y Docker.
 npm install   # instala el hook que valida los mensajes de commit
 ```
 
-Las instrucciones de backend y frontend se añadirán con cada fase.
+Backend (API en `http://localhost:8080`):
+
+```bash
+docker compose -f infra/docker-compose.yml up -d db
+cd backend && ./mvnw spring-boot:run
+```
+
+Frontend (web en `http://localhost:5173`; redirige `/api` al backend):
+
+```bash
+cd frontend
+npm install
+npm run dev
+npm test        # Vitest; npm run lint, npm run format y npm run build
+```
 
 ## Cómo se trabaja en este repo
 - `main` siempre desplegable; cada cambio entra por pull request con el CI en verde.
