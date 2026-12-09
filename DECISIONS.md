@@ -218,6 +218,24 @@ Estados: **Propuesta** (pendiente de confirmar) · **Aceptada** · **Sustituida*
   - la hora estimada de las paradas lejanas es optimista o pesimista según el tren recupere o pierda tiempo; la web lo presentará como estimación;
   - el histórico de puntualidad (fase 4) no usa estas estimaciones, sino los retrasos observados al pasar por cada parada.
 
+## D-018 · Incidencias
+- **Fecha:** 2026-12-09 · **Estado:** Aceptada
+- **Contexto:** el panel de estación y el del tren (fase 3) deben mostrar los avisos de Renfe. En el feed real (ver `docs/DATA_SOURCES.md`) cada aviso va ligado a **rutas** (una por sentido o ramal: `10T0017C5` y `10T0018C5` son la C5) o a **paradas**, nunca a las dos; algunos avisos llegan **duplicados** con el mismo id y rutas distintas; y unas pocas rutas no están en los horarios.
+- **Opciones:**
+  - Resolver nombres y colores en cada petición o **una vez por instantánea**, como el estado en vivo (D-016).
+  - Para una estación: solo los avisos de esa parada o **también los de las líneas que paran en ella**.
+  - Texto: limpiarlo (quitar etiquetas como `#MadC5`, separar el euskera del español) o **dejarlo tal cual**.
+- **Decisión:**
+  - Módulo `alerts`: con cada instantánea nueva junta los duplicados por id, agrupa las rutas en **líneas** (núcleo + nombre corto, con su color) y pone nombre y núcleos a las paradas. El resultado (`AlertBoard`) es inmutable y lo comparten todas las peticiones.
+  - Si una ruta no está en los horarios, la línea se deduce de su id (`núcleo + T + 4 dígitos + nombre`, que cumplen las 281 rutas del GTFS), sin color.
+  - Si el aviso empieza en el futuro o ya terminó, se descarta al leerlo, no al construirlo: así no hay que reconstruir nada cuando llega su hora.
+  - `GET /api/alerts` con filtros combinables `nucleo`, `stop` y `route`. Con `stop` se incluyen los avisos de las rutas que paran allí: una avería en la C5 importa en Atocha aunque Renfe no nombre Atocha.
+  - El texto se publica **tal como lo da Renfe** (condición de no desnaturalizar). Causa y efecto, si llegan, en minúsculas (`modified_service`), como el resto de códigos de la API (D-014).
+- **Consecuencias:**
+  - en Rodalies, un aviso que nombra las 100 rutas aparece en todas las estaciones: es lo que publica Renfe;
+  - la web tendrá que presentar bien textos con etiquetas y en dos idiomas;
+  - el filtro por estación hace una consulta indexada (`stop_time` por `stop_id`) en cada petición.
+
 ---
 
 ## Anexo A · Disponibilidad de datos abiertos de transporte (verificado 2026-12-07)

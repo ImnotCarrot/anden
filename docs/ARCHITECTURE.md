@@ -20,7 +20,7 @@ anden/
 | `gtfs.realtime` | Lectura de posiciones, retrasos y avisos cada 30 s, con `If-None-Match` y backoff por feed; instantánea inmutable en memoria (D-015) | — |
 | `live` | Une cada instantánea con los horarios (línea, destino, parada, hora prevista y retraso) en un `LiveState` inmutable (D-016); recorrido de un viaje y panel de salidas con el retraso aplicado a las paradas siguientes (D-017) | `gtfs.*` |
 | `punctuality` | Registra una observación cuando un tren pasa por una parada; agregación nocturna; conservación de 30 días del detalle | `gtfs.*` |
-| `alerts` | Incidencias vigentes por parada o línea | `gtfs.realtime` |
+| `alerts` | Incidencias vigentes por núcleo, parada o línea: une los avisos duplicados y les pone nombre de línea y de parada una vez por instantánea (D-018) | `gtfs.*` |
 | `api` | Controladores REST, flujo SSE (`/api/live/stream`) y OpenAPI | todos (solo lectura) |
 
 ## Flujo de datos

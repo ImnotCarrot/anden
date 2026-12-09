@@ -36,6 +36,12 @@ Regla: antes de usar o reactivar una fuente, **se hace una petición real**, se 
   - Estados de los trenes: `STOPPED_AT`, `INCOMING_AT` e `IN_TRANSIT_TO`. Algunas etiquetas llevan la vía (`C5-23731-PLATF.(5)`).
   - Las `stopTimeUpdate` solo traen `arrival` (retraso y hora), sin `stop_sequence` ni `departure`.
   - Los avisos solo rellenan `descriptionText` (en español), con un periodo sin fin. Solo uno indica efecto (`MODIFIED_SERVICE`); ninguno, causa.
+- **Avisos** (lectura del 2026-12-09 a las 11:46, 69 avisos; la grabación del día 7 es igual en todo lo siguiente):
+  - Cada aviso va ligado **o a rutas o a paradas**, nunca a las dos (37 a rutas, 32 a paradas). Los de rutas nombran cada variante por separado (`10T0017C5`, `10T0018C5`… para la C5) y alguno de Rodalies nombra 100 rutas de 18 líneas.
+  - **Ids repetidos**: `AVISO_526429` y `AVISO_525563` llegan dos veces, con el mismo texto y listas de rutas distintas. anden los junta (D-018).
+  - Algunos avisos nombran rutas que no estaban en un GTFS de dos días antes (12 rutas de Rodalies, como `51T0191R2`); con el GTFS del mismo día aparecen todas.
+  - **Formato de `route_id`**: núcleo + `T` + 4 dígitos + nombre corto (`10T0017C5` → núcleo 10, línea C5). Lo cumplen las 281 rutas del GTFS del 2026-12-07.
+  - El texto lleva a veces etiquetas (`#MadC5`), saltos de línea, tabuladores al final y, en Bilbao y San Sebastián, euskera y español separados por `//`, aunque el idioma declarado es `es`. Ningún aviso trae fin ni URL.
 - **Retrasos negativos**: el feed también da adelantos (`delay: -120` en un C3 en Madrid-Atocha, 2026-12-07 a las 18:44). Se muestran tal cual, sin redondear a 0.
 
 ### Núcleos (prefijo de `route_id`, confirmado el 2026-12-07)
