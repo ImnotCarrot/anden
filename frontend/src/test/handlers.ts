@@ -1,11 +1,15 @@
-import { http, HttpResponse } from 'msw'
-import type { Nucleo } from '../api/nucleos'
-
-export const nucleos: Nucleo[] = [
-  { id: '10', name: 'Madrid', routes: 12, stops: 96 },
-  { id: '41', name: 'Murcia/Alicante', routes: 3, stops: 31 },
-]
+import { http, HttpResponse, sse } from 'msw'
+import { LIVE_EVENT } from '../api/live'
+import { live, nucleos, stops, train } from './fixtures'
 
 export const handlers = [
   http.get('/api/nucleos', () => HttpResponse.json(nucleos)),
+  http.get('/api/stops', () => HttpResponse.json(stops)),
+  sse('/api/live/stream', ({ client, request }) => {
+    const nucleo = new URL(request.url).searchParams.get('nucleo') ?? '10'
+    client.send({
+      event: LIVE_EVENT,
+      data: JSON.stringify(live([train()], nucleo)),
+    } as never)
+  }),
 ]

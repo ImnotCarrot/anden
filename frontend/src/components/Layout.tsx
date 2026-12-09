@@ -9,19 +9,19 @@ export function Layout() {
   return (
     <div className="flex min-h-dvh flex-col bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
-        <nav className="mx-auto flex max-w-5xl items-center gap-6 px-4 py-3">
+        <nav className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3">
           <NavLink to="/" className="text-lg font-bold tracking-tight">
             anden
           </NavLink>
           <NavLink to="/" end className={linkClass}>
-            Núcleos
+            Mapa
           </NavLink>
           <NavLink to="/acerca" className={linkClass}>
             Acerca de
           </NavLink>
         </nav>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
         <Outlet />
       </main>
       <Footer />
@@ -33,7 +33,7 @@ export function Layout() {
 function Footer() {
   return (
     <footer className="border-t border-slate-200 bg-white text-sm text-slate-600">
-      <p className="mx-auto max-w-5xl px-4 py-3">
+      <p className="mx-auto max-w-7xl px-4 py-3">
         Origen de los datos: Renfe Operadora (
         <a className="underline" href="https://data.renfe.com/">
           data.renfe.com
