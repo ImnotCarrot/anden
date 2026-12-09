@@ -305,6 +305,24 @@ Estados: **Propuesta** (pendiente de confirmar) · **Aceptada** · **Sustituida*
   - en los tests (jsdom no tiene WebGL), el mapa se sustituye por una lista de trenes. El mapa de verdad lo cubrirán los E2E (#9);
   - si OpenFreeMap deja de funcionar, la web sigue mostrando los datos sin el mapa base y basta con cambiar la URL del estilo. Su instancia pública no tiene SLA.
 
+## D-023 · Trazado de las líneas
+- **Fecha:** 2026-12-09 · **Estado:** Aceptada
+- **Contexto:** segunda parte del #7 (D-022). El GTFS trae `shapes.txt` (144 trazados y 123 734 puntos, 4,2 MB), que hasta ahora no se importaba. Lo que dice el feed real está en `docs/DATA_SOURCES.md`. Lo importante: cada ruta usa un solo trazado, cada trazado es de una sola línea, y los 72 `X_INV` son exactamente el mismo recorrido que `X` en sentido contrario.
+- **Opciones:**
+  - Guardar todos los puntos y simplificarlos en cada petición, o **simplificarlos al importar**.
+  - Dibujar los dos sentidos o **uno por línea**.
+  - Formato: un JSON propio o **GeoJSON**.
+- **Decisión:**
+  - Se importan solo los trazados de los viajes de la ventana (D-009), simplificados con **Douglas-Peucker a 10 m**. En el mapa de un núcleo, 10 m quedan por debajo de un píxel. Resultado real: 133 trazados y 22 393 puntos (un 82 % menos), 2,4 MB en la BD. Va en la misma carga y en la misma transacción que el resto de horarios (D-013).
+  - La simplificación se hace en Java (`Polyline`), con una proyección equirectangular, porque la BD no tiene PostGIS (D-008).
+  - `GET /api/shapes?nucleo=` devuelve **GeoJSON** (`FeatureCollection` de `LineString`): MapLibre lo dibuja tal cual. Cada línea lleva su nombre y su color.
+  - Si se usan tanto `X` como `X_INV`, se omite `X_INV`. Solo se dibuja un sentido por línea.
+  - En el mapa, las líneas van debajo de los trenes, semitransparentes y con el color de cada una.
+- **Consecuencias:**
+  - el trazado de Madrid ocupa 44 KB (12 KB con gzip) y el de Rodalies, 97 KB;
+  - 68 viajes de la ventana no tienen trazado (2 líneas): esas líneas no se dibujan, pero sus trenes sí aparecen;
+  - si Renfe cambiara el convenio de `_INV`, se dibujarían los dos sentidos uno encima del otro, sin más consecuencias.
+
 ---
 
 ## Anexo A · Disponibilidad de datos abiertos de transporte (verificado 2026-12-07)

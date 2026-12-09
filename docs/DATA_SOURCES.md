@@ -44,6 +44,13 @@ Regla: antes de usar o reactivar una fuente, **se hace una petición real**, se 
   - El texto lleva a veces etiquetas (`#MadC5`), saltos de línea, tabuladores al final y, en Bilbao y San Sebastián, euskera y español separados por `//`, aunque el idioma declarado es `es`. Ningún aviso trae fin ni URL.
 - **Retrasos negativos**: el feed también da adelantos (`delay: -120` en un C3 en Madrid-Atocha, 2026-12-07 a las 18:44). Se muestran tal cual, sin redondear a 0.
 
+### Trazados (`shapes.txt`, GTFS del 2026-12-09)
+- **Tamaño**: 144 trazados y 123 734 puntos (4,2 MB). Entre 19 y 3 345 puntos por trazado, unos 860 de media; a menudo, un punto cada pocos metros. Columnas: `shape_id`, `shape_pt_lat`, `shape_pt_lon` y `shape_pt_sequence`, sin `shape_dist_traveled`. Los puntos vienen ordenados.
+- **Identificadores**: `núcleo_línea` y su inverso `núcleo_línea_INV` (`10_C2`, `10_C2_INV`, `51_R17`). Los 144 lo cumplen.
+- **Relación con los viajes**: la cabecera `shape_id` de `trips.txt` viene rellenada con espacios, como los valores. Cada ruta usa **un solo** trazado, cada trazado es de **una sola** línea, y 59 trazados los comparten varias rutas de la misma línea. 894 de 134 777 viajes no tienen trazado (10 rutas, por ejemplo `40T0007C3`).
+- **Sentidos**: los 72 pares `X` / `X_INV` son el mismo recorrido en sentido contrario. La distancia máxima de los puntos de uno a la línea del otro es de 0 m.
+- **Importación real (ventana del 8 al 10 de diciembre)**: 133 trazados. Simplificados a 10 m quedan 22 393 puntos (2,4 MB con índices). En la ventana hay 68 viajes sin trazado. La importación completa tardó 4,4 s.
+
 ### Núcleos (prefijo de `route_id`, confirmado el 2026-12-07)
 El GTFS no trae los nombres. Se asignaron por las cabeceras de las rutas de cada prefijo y se cargan en la tabla `nucleo` (migración `V2__nucleos.sql`).
 
