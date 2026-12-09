@@ -51,6 +51,21 @@ class NetworkController {
     return catalog.stops(nucleo).stream().map(StopResponse::from).toList();
   }
 
+  @GetMapping("/shapes")
+  @Operation(
+      summary = "Trazado de las líneas de un núcleo, o de todos si no se indica",
+      description =
+          "GeoJSON (FeatureCollection de LineString, coordenadas [lon, lat]). Un trazado por"
+              + " línea y recorrido, simplificado a 10 m para dibujarlo en un mapa.")
+  ShapesResponse shapes(
+      @Parameter(description = "Prefijo del núcleo, p. ej. 10 (Madrid)", example = "10")
+          @RequestParam(required = false)
+          @Pattern(regexp = UnknownNucleoException.PATTERN)
+          String nucleo) {
+    requireKnown(nucleo);
+    return ShapesResponse.from(catalog.shapes(nucleo));
+  }
+
   private void requireKnown(String nucleo) {
     UnknownNucleoException.requireKnown(catalog, nucleo);
   }
@@ -100,4 +115,39 @@ class NetworkController {
       return new StopResponse(s.id(), s.name(), s.lat(), s.lon(), accessible, s.nucleos());
     }
   }
+
+  /** GeoJSON FeatureCollection, so a map can draw it as it comes. */
+  record ShapesResponse(String type, List<ShapeFeature> features) {
+    static ShapesResponse from(List<ScheduleCatalog.Shape> shapes) {
+      return new ShapesResponse(
+          "FeatureCollection", shapes.stream().map(ShapeFeature::from).toList());
+    }
+  }
+
+  record ShapeFeature(String type, String id, LineString geometry, ShapeProperties properties) {
+    static ShapeFeature from(ScheduleCatalog.Shape s) {
+      List<double[]> coordinates =
+          s.points().stream().map(p -> new double[] {p.lon(), p.lat()}).toList();
+      return new ShapeFeature(
+          "Feature",
+          s.id(),
+          new LineString("LineString", coordinates),
+          new ShapeProperties(
+              s.nucleoId(),
+              s.line(),
+              LineResponse.hex(s.color()),
+              LineResponse.hex(s.textColor())));
+    }
+  }
+
+  /**
+   * @param coordinates [lon, lat] pairs, as GeoJSON orders them
+   */
+  record LineString(String type, List<double[]> coordinates) {}
+
+  /**
+   * @param line short name, e.g. "C1"
+   * @param color line colour as CSS hex, e.g. "#73B6E0"
+   */
+  record ShapeProperties(String nucleo, String line, String color, String textColor) {}
 }

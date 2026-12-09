@@ -4,8 +4,10 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -83,6 +85,50 @@ public class ScheduleCatalog {
                 (Integer) rs.getObject("wheelchair_boarding"),
                 List.of((String[]) rs.getArray("nucleos").getArray())))
         .list();
+  }
+
+  /**
+   * Shapes drawn by the trips of a núcleo (or of every núcleo when {@code nucleoId} is null), with
+   * the line that uses each one. A shape named {@code X_INV} is left out when {@code X} is also
+   * used: in Renfe's feed it is the same track in the other direction (D-023).
+   */
+  public List<Shape> shapes(String nucleoId) {
+    Map<String, Shape> shapes = new LinkedHashMap<>();
+    jdbc.sql(
+            """
+            WITH used AS (
+              SELECT DISTINCT ON (t.shape_id)
+                     t.shape_id, r.nucleo_id, r.short_name, r.color, r.text_color
+              FROM trip t
+              JOIN route r USING (route_id)
+              WHERE t.shape_id IS NOT NULL
+                AND (CAST(:nucleo AS text) IS NULL OR r.nucleo_id = :nucleo)
+              ORDER BY t.shape_id, r.route_id
+            )
+            SELECT u.shape_id, u.nucleo_id, u.short_name, u.color, u.text_color, p.lat, p.lon
+            FROM used u
+            JOIN shape_point p USING (shape_id)
+            WHERE NOT EXISTS (SELECT 1 FROM used d WHERE u.shape_id = d.shape_id || '_INV')
+            ORDER BY u.nucleo_id, length(u.short_name), u.short_name, u.shape_id, p.seq
+            """)
+        .param("nucleo", nucleoId)
+        .query(rs -> {
+          String id = rs.getString("shape_id");
+          Shape shape = shapes.get(id);
+          if (shape == null) {
+            shape =
+                new Shape(
+                    id,
+                    rs.getString("nucleo_id"),
+                    rs.getString("short_name"),
+                    rs.getString("color"),
+                    rs.getString("text_color"),
+                    new ArrayList<>());
+            shapes.put(id, shape);
+          }
+          shape.points().add(new GeoPoint(rs.getDouble("lat"), rs.getDouble("lon")));
+        });
+    return shapes.values().stream().map(Shape::immutable).toList();
   }
 
   /**
@@ -353,6 +399,23 @@ public class ScheduleCatalog {
       Instant departureAt) {}
 
   public record Nucleo(String id, String name, int routes, int stops) {}
+
+  /**
+   * @param line short name of the line that runs on it, e.g. "C1"
+   * @param points the track, thinned at import time
+   */
+  public record Shape(
+      String id,
+      String nucleoId,
+      String line,
+      String color,
+      String textColor,
+      List<GeoPoint> points) {
+
+    private Shape immutable() {
+      return new Shape(id, nucleoId, line, color, textColor, List.copyOf(points));
+    }
+  }
 
   /**
    * @param type GTFS route_type: 2 rail, 3 bus (replacement services)
