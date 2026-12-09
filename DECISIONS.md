@@ -254,6 +254,18 @@ Estados: **Propuesta** (pendiente de confirmar) · **Aceptada** · **Sustituida*
   - la web podrá avisar de que los datos están desfasados leyendo el mismo estado;
   - un aviso de Renfe que no cambia no cuenta como desfasado, porque Renfe regenera los tres feeds cada pocos segundos aunque su contenido sea el mismo.
 
+## D-020 · Token propio para release-please
+- **Fecha:** 2026-12-09 · **Estado:** Aceptada
+- **Contexto:** release-please (D-004) abría su PR con el `GITHUB_TOKEN` del workflow, y GitHub no lanza workflows por lo que hace ese token. El PR de la release se quedaba sin CI, y la regla de `main` exige que pase, así que no se podía integrar.
+- **Opciones:**
+  - **Un token *fine-grained* propio para release-please.**
+  - Dejar que los administradores se salten la regla: deja `main` sin protección para quien integra.
+  - Cerrar y reabrir el PR a mano en cada release para que se lance el CI: fácil de olvidar.
+- **Decisión:** token *fine-grained* `anden-release-please`, limitado a este repositorio, con permisos de lectura y escritura en *Contents*, *Pull requests* e *Issues*. Se guarda como el secreto `RELEASE_PLEASE_TOKEN`.
+- **Consecuencias:**
+  - el PR de la release pasa el mismo CI que el resto y se integra igual;
+  - el token caduca al año (diciembre de 2027) y hay que renovarlo. Si caduca, el workflow de release falla y se ve en Actions.
+
 ---
 
 ## Anexo A · Disponibilidad de datos abiertos de transporte (verificado 2026-12-07)
