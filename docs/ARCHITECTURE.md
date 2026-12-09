@@ -1,6 +1,6 @@
 # Arquitectura
 
-Monolito modular: un único servicio Spring Boot con módulos de límites claros (comprobados con ArchUnit), una base de datos PostgreSQL y una SPA en React. Es suficiente para la carga real (~400 trenes y un sondeo cada 30 s), y los módulos podrían separarse si hiciera falta.
+Es un monolito modular: un único servicio Spring Boot dividido en módulos con límites claros (los compruebo con ArchUnit), una base de datos PostgreSQL y una SPA en React. Para la carga real, unos 400 trenes y una lectura cada 30 s, me sobra, y si algún día hiciera falta podría separar los módulos.
 
 ## Estructura del repositorio
 ```
@@ -14,22 +14,22 @@ anden/
 
 ## Módulos del backend (`dev.anden.*`)
 
-| Módulo | Responsabilidad | Depende de |
+| Módulo | Qué hace | Depende de |
 |---|---|---|
-| `gtfs.statics` | Descarga diaria del GTFS (condicional), lectura en streaming, **solo la ventana ayer/hoy/mañana**, carga con `COPY` en staging y cambio atómico; trazados de las líneas simplificados al importar (D-023) | — |
-| `gtfs.realtime` | Lectura de posiciones, retrasos y avisos cada 30 s, con `If-None-Match` y backoff por feed; instantánea inmutable en memoria (D-015) | — |
-| `live` | Une cada instantánea con los horarios (línea, destino, parada, hora prevista y retraso) en un `LiveState` inmutable (D-016); recorrido de un viaje y panel de salidas con el retraso aplicado a las paradas siguientes (D-017) | `gtfs.*` |
-| `punctuality` | Registra una observación cuando un tren pasa por una parada; agregación nocturna; conservación de 30 días del detalle | `gtfs.*` |
-| `alerts` | Incidencias vigentes por núcleo, parada o línea: une los avisos duplicados y les pone nombre de línea y de parada una vez por instantánea (D-018) | `gtfs.*` |
+| `gtfs.statics` | Descarga el GTFS una vez al día (con petición condicional), lo lee en streaming quedándose solo con la ventana de ayer, hoy y mañana, y lo carga con `COPY` en staging y un cambio atómico. También importa el trazado de las líneas, ya simplificado (D-023) | — |
+| `gtfs.realtime` | Lee posiciones, retrasos y avisos cada 30 s, con `If-None-Match` y backoff por feed, y guarda una instantánea inmutable en memoria (D-015) | — |
+| `live` | Une cada instantánea con los horarios (línea, destino, parada, hora prevista y retraso) en un `LiveState` inmutable (D-016). Calcula el recorrido de un viaje y el panel de salidas, con el retraso aplicado a las paradas siguientes (D-017) | `gtfs.*` |
+| `punctuality` | Apunta una observación cada vez que un tren pasa por una parada, agrega por la noche y guarda el detalle 30 días | `gtfs.*` |
+| `alerts` | Incidencias vigentes por núcleo, parada o línea. Junta los avisos duplicados y les pone nombre de línea y de parada una vez por instantánea (D-018) | `gtfs.*` |
 | `api` | Controladores REST, flujo SSE (`/api/live/stream`) y OpenAPI | todos (solo lectura) |
 
 ## Flujo de datos
-1. **05:00 Europe/Madrid** (y al arrancar si faltan datos): importar horarios de la ventana de fechas.
-2. **Cada 30 s**: leer los 3 feeds (`RealtimeSnapshot`), unirlos con los horarios (`LiveState`) y enviar a cada cliente SSE los trenes de su núcleo.
-3. **En cada instantánea**: detectar las paradas por las que acaba de pasar cada tren y registrar su retraso (upsert idempotente por fecha de servicio, viaje y parada).
-4. **Cada noche**: agregar el día anterior por línea, estación y hora en `punctuality_daily` y borrar las particiones de detalle de más de 30 días.
+1. **A las 05:00 (hora de Madrid)**, y al arrancar si faltan datos, importo los horarios de la ventana de fechas.
+2. **Cada 30 s** leo los 3 feeds (`RealtimeSnapshot`), los uno con los horarios (`LiveState`) y envío a cada cliente SSE los trenes de su núcleo.
+3. **Con cada instantánea** detecto las paradas por las que acaba de pasar cada tren y guardo su retraso (un upsert idempotente por fecha de servicio, viaje y parada).
+4. **Cada noche** agrego el día anterior por línea, estación y hora en `punctuality_daily` y borro las particiones de detalle de hace más de 30 días.
 
-## Decisiones que condicionan el diseño
-- Base de datos pequeña (planes gratuitos de 1 GB): ventana de horarios y agregados. Ver D-008 y D-009 en `DECISIONS.md`.
-- Tiempo: todo en `Europe/Madrid`. Las horas GTFS pueden superar las 24:00 y se resuelven respecto al mediodía de la fecha de servicio menos 12 h (regla de la especificación), con tests para los cambios de hora.
-- Tiempo real por **SSE** y no WebSocket: el flujo es unidireccional, funciona con HTTP normal y proxies, y el navegador reconecta solo.
+## Decisiones que marcan el diseño
+- La base de datos es pequeña (los planes gratuitos dan 1 GB), así que importo una ventana de horarios y guardo agregados. Ver D-008 y D-009 en `DECISIONS.md`.
+- Todo va en hora de Madrid (`Europe/Madrid`). Las horas GTFS pueden pasar de las 24:00 y las resuelvo respecto al mediodía de la fecha de servicio menos 12 h, como dice la especificación. Tengo tests para los cambios de hora.
+- El tiempo real va por SSE y no por WebSocket: el flujo va en un solo sentido, funciona con HTTP normal y a través de proxies, y el navegador reconecta solo.
