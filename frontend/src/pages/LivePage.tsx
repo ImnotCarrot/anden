@@ -9,13 +9,11 @@ import { DelayLegend } from '../components/DelayLegend'
 import { NucleoSelect } from '../components/NucleoSelect'
 import { TrainPanel } from '../components/TrainPanel'
 import { boundsOf } from '../live/geo'
+import { DEFAULT_NUCLEO } from '../live/nucleo'
 import { formatTime } from '../live/time'
 import { useLiveTrains, type LiveConnection } from '../live/useLiveTrains'
 
 const TrainMap = lazy(() => import('../components/TrainMap'))
-
-/** Madrid: the núcleo with most trains. */
-export const DEFAULT_NUCLEO = '10'
 
 export function LivePage() {
   const [params, setParams] = useSearchParams()

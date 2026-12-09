@@ -1,11 +1,25 @@
 import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { train } from '../test/fixtures'
 import { TrainPanel } from './TrainPanel'
 
 describe('TrainPanel', () => {
+  it('links to the departures of the stop', () => {
+    render(<TrainPanel train={train()} onClose={() => {}} />, {
+      wrapper: MemoryRouter,
+    })
+
+    expect(
+      screen.getByRole('link', { name: 'Madrid-Atocha Cercanías' }),
+    ).toHaveAttribute('href', '/estaciones/18000')
+  })
+
   it('shows a canceled train without times', () => {
-    render(<TrainPanel train={train({ canceled: true })} onClose={() => {}} />)
+    render(
+      <TrainPanel train={train({ canceled: true })} onClose={() => {}} />,
+      { wrapper: MemoryRouter },
+    )
 
     expect(screen.getByRole('complementary')).toHaveTextContent(
       'EstadoCancelado',
@@ -24,6 +38,7 @@ describe('TrainPanel', () => {
         })}
         onClose={() => {}}
       />,
+      { wrapper: MemoryRouter },
     )
 
     const panel = screen.getByRole('complementary')

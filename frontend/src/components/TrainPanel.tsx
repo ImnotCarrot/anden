@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import type { Train, TrainStatus } from '../api/live'
 import { DELAY_LEVELS, delayLevel, formatDelay } from '../live/delay'
 import { formatTime } from '../live/time'
@@ -61,7 +62,11 @@ function TrainDetails({ train }: { train: Train }) {
       {train.stop && (
         <>
           <dt className="text-slate-600">{STATUS[train.status]}</dt>
-          <dd>{train.stop.name ?? train.stop.id}</dd>
+          <dd>
+            <Link className="underline" to={`/estaciones/${train.stop.id}`}>
+              {train.stop.name ?? train.stop.id}
+            </Link>
+          </dd>
         </>
       )}
       {train.canceled ? (

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { renderApp } from '../test/render'
@@ -21,6 +21,23 @@ describe('Layout', () => {
     expect(
       screen.getByRole('heading', { name: 'Acerca de anden' }),
     ).toBeInTheDocument()
+  })
+
+  it('links to every section', () => {
+    renderApp('/acerca')
+
+    const nav = screen.getByRole('navigation')
+    for (const [name, href] of [
+      ['Mapa', '/'],
+      ['Estaciones', '/estaciones'],
+      ['Incidencias', '/incidencias'],
+      ['Acerca de', '/acerca'],
+    ]) {
+      expect(within(nav).getByRole('link', { name })).toHaveAttribute(
+        'href',
+        href,
+      )
+    }
   })
 
   it('shows a not found page for unknown paths', () => {
