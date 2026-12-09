@@ -1,5 +1,6 @@
 package dev.anden.gtfs.statics;
 
+import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import java.time.Clock;
@@ -26,6 +27,7 @@ public class ScheduleRefresher {
   private final JdbcClient jdbc;
   private final Clock clock;
   private final Timer timer;
+  private final Counter failures;
   private final ReentrantLock lock = new ReentrantLock();
 
   ScheduleRefresher(
@@ -41,6 +43,10 @@ public class ScheduleRefresher {
     this.timer =
         Timer.builder("anden.gtfs.import")
             .description("Time to import the GTFS schedule window")
+            .register(meters);
+    this.failures =
+        Counter.builder("anden.gtfs.import.failures")
+            .description("Schedule refreshes that failed; the previous schedule stays in place")
             .register(meters);
   }
 
@@ -64,6 +70,9 @@ public class ScheduleRefresher {
         return Optional.empty();
       }
       return Optional.of(timer.record(() -> importer.importFeed(feed, window)));
+    } catch (RuntimeException e) {
+      failures.increment();
+      throw e;
     } finally {
       lock.unlock();
     }
