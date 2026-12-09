@@ -1,5 +1,6 @@
 import type { LiveResponse, Train } from '../api/live'
 import type { Nucleo } from '../api/nucleos'
+import type { Shapes } from '../api/shapes'
 import type { Stop } from '../api/stops'
 
 export const nucleos: Nucleo[] = [
@@ -58,4 +59,27 @@ export function live(trains: Train[], nucleo = '10'): LiveResponse {
     nucleo,
     trains,
   }
+}
+
+export const shapes: Shapes = {
+  type: 'FeatureCollection',
+  features: [
+    {
+      type: 'Feature',
+      id: '10_C5',
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [-3.8323, 40.2533],
+          [-3.6892, 40.4066],
+        ],
+      },
+      properties: {
+        nucleo: '10',
+        line: 'C5',
+        color: '#FECB00',
+        textColor: '#FFFFFF',
+      },
+    },
+  ],
 }
