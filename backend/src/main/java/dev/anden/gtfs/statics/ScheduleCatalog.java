@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -228,6 +229,21 @@ public class ScheduleCatalog {
 
   /** One row of {@link #trip}: the trip columns repeat on every stop. */
   private record TripRow(TripSchedule trip, ScheduledStop stop) {}
+
+  /** Ids of the routes with at least one trip calling at a stop in the current window. */
+  public Set<String> routeIdsAt(String stopId) {
+    return Set.copyOf(
+        jdbc.sql(
+                """
+                SELECT DISTINCT t.route_id
+                FROM stop_time st
+                JOIN trip t ON t.trip_id = st.trip_id AND t.service_date = st.service_date
+                WHERE st.stop_id = :stop
+                """)
+            .param("stop", stopId)
+            .query(String.class)
+            .list());
+  }
 
   /**
    * Scheduled departures from a stop between {@code from} (inclusive) and {@code to} (exclusive),
