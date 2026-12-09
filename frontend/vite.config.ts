@@ -7,6 +7,10 @@ import { defineConfig } from 'vite'
 // Proxying /api keeps the browser on one origin, as it will be in production.
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    // MapLibre alone is ~1.1 MB; it is already split off and loaded with the map.
+    chunkSizeWarningLimit: 1200,
+  },
   server: {
     proxy: {
       '/api': 'http://localhost:8080',
@@ -15,12 +19,18 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    setupFiles: ['./src/test/setup.ts'],
+    setupFiles: ['./src/test/polyfills.ts', './src/test/setup.ts'],
     css: false,
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/main.tsx', 'src/test/**', 'src/**/*.test.{ts,tsx}'],
+      // TrainMap needs WebGL, which jsdom lacks: the E2E tests cover it (#9).
+      exclude: [
+        'src/main.tsx',
+        'src/components/TrainMap.tsx',
+        'src/test/**',
+        'src/**/*.test.{ts,tsx}',
+      ],
     },
   },
 })
