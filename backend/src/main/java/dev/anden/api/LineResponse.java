@@ -15,7 +15,7 @@ record LineResponse(String id, String name, String color, String textColor) {
     return routeId == null ? null : new LineResponse(routeId, name, hex(color), hex(textColor));
   }
 
-  private static String hex(String color) {
+  static String hex(String color) {
     return color == null ? null : "#" + color.toUpperCase(Locale.ROOT);
   }
 }
