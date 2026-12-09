@@ -121,6 +121,12 @@ class ScheduleCatalogIT {
   }
 
   @Test
+  void listsTheRoutesCallingAtAStop() {
+    assertThat(catalog.routeIdsAt("06006")).containsExactly("41T0027C2");
+    assertThat(catalog.routeIdsAt("99999")).isEmpty();
+  }
+
+  @Test
   void listsScheduledDeparturesWithoutTheLastStop() {
     var departures =
         catalog.departures(
