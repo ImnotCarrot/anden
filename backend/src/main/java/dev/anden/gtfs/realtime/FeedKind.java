@@ -12,6 +12,11 @@ public enum FeedKind {
     this.path = path;
   }
 
+  /** Name used in metrics and health details, e.g. {@code vehicle_positions}. */
+  String id() {
+    return name().toLowerCase(java.util.Locale.ROOT);
+  }
+
   /** File name of the feed relative to {@code anden.realtime.base-url}. */
   String path() {
     return path;
