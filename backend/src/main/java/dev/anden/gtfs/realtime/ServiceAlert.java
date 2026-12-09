@@ -40,7 +40,7 @@ public record ServiceAlert(
    */
   public record ActivePeriod(Instant start, Instant end) {
 
-    boolean contains(Instant instant) {
+    public boolean contains(Instant instant) {
       return (start == null || !instant.isBefore(start)) && (end == null || instant.isBefore(end));
     }
   }
