@@ -15,6 +15,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param maxBackoff longest wait after repeated failures
  * @param userAgent identifies anden to the data provider
  * @param timeout connect and request timeout of each read
+ * @param staleAfter a feed whose data is older than this makes the health {@code DEGRADED}
  */
 @ConfigurationProperties("anden.realtime")
 public record RealtimeProperties(
@@ -23,7 +24,8 @@ public record RealtimeProperties(
     @DefaultValue("30s") Duration interval,
     @DefaultValue("5m") Duration maxBackoff,
     @DefaultValue("anden/0.1 (+https://github.com/ImnotCarrot/anden)") String userAgent,
-    @DefaultValue("10s") Duration timeout) {
+    @DefaultValue("10s") Duration timeout,
+    @DefaultValue("5m") Duration staleAfter) {
 
   URI url(FeedKind kind) {
     return baseUrl.resolve(kind.path());

@@ -33,7 +33,8 @@ class RealtimeFeedClientTest {
         Duration.ofSeconds(30),
         Duration.ofMinutes(5),
         "anden-test",
-        Duration.ofSeconds(2));
+        Duration.ofSeconds(2),
+        Duration.ofMinutes(5));
   }
 
   private final RealtimeFeedClient client = new RealtimeFeedClient(properties(renfe.baseUrl()));
