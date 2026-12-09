@@ -3,9 +3,11 @@ package dev.anden.api;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
+import dev.anden.gtfs.statics.GeoPoint;
 import dev.anden.gtfs.statics.ScheduleCatalog;
 import dev.anden.gtfs.statics.ScheduleCatalog.Nucleo;
 import dev.anden.gtfs.statics.ScheduleCatalog.Route;
+import dev.anden.gtfs.statics.ScheduleCatalog.Shape;
 import dev.anden.gtfs.statics.ScheduleCatalog.Stop;
 import java.util.List;
 import java.util.Optional;
@@ -113,5 +115,40 @@ class NetworkControllerTest {
   @Test
   void malformedNucleoIsABadRequest() {
     assertThat(mvc.get().uri("/api/routes?nucleo=madrid")).hasStatus(HttpStatus.BAD_REQUEST);
+  }
+
+  @Test
+  void servesShapesAsGeoJson() {
+    given(catalog.shapes("41"))
+        .willReturn(
+            List.of(
+                new Shape(
+                    "41_C1",
+                    "41",
+                    "C1",
+                    "73b6e0",
+                    "FFFFFF",
+                    List.of(
+                        new GeoPoint(37.9746865, -1.1310781),
+                        new GeoPoint(38.3455318, -0.495765)))));
+
+    assertThat(mvc.get().uri("/api/shapes?nucleo=41"))
+        .hasStatusOk()
+        .bodyJson()
+        .isStrictlyEqualTo(
+            """
+            {"type": "FeatureCollection", "features": [
+              {"type": "Feature", "id": "41_C1",
+               "geometry": {"type": "LineString",
+                            "coordinates": [[-1.1310781, 37.9746865], [-0.495765, 38.3455318]]},
+               "properties": {"nucleo": "41", "line": "C1", "color": "#73B6E0",
+                              "textColor": "#FFFFFF"}}
+            ]}
+            """);
+  }
+
+  @Test
+  void rejectsShapesOfAnUnknownNucleo() {
+    assertThat(mvc.get().uri("/api/shapes?nucleo=99")).hasStatus(HttpStatus.NOT_FOUND);
   }
 }

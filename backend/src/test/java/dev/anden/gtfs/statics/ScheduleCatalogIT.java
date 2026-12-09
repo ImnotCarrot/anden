@@ -37,11 +37,36 @@ class ScheduleCatalogIT {
 
   @BeforeEach
   void importFixture() {
-    jdbc.sql("TRUNCATE route, stop, trip, stop_time, stop_nucleo, feed_import").update();
+    jdbc.sql("TRUNCATE route, stop, trip, stop_time, shape_point, stop_nucleo, feed_import")
+        .update();
     GtfsFeed feed =
         new GtfsFeed(
             GtfsFixtures.zip("murcia-mini", tmp), "https://example.test", null, null, true);
     importer.importFeed(feed, ScheduleWindow.around(LocalDate.of(2026, 12, 8)));
+  }
+
+  @Test
+  void drawsOneShapePerLineAndDirectionPair() {
+    // A return trip on the twin shape, which the fixture's window does not include.
+    jdbc.sql(
+            """
+            INSERT INTO trip (trip_id, service_date, route_id, shape_id)
+            VALUES ('return', '2026-12-08', '41T0001C1', '41_C1_INV');
+            INSERT INTO shape_point VALUES ('41_C1_INV', 0, 38.3455318, -0.495765),
+                                           ('41_C1_INV', 1, 37.9746865, -1.1310781);
+            """)
+        .update();
+
+    List<ScheduleCatalog.Shape> shapes = catalog.shapes("41");
+
+    assertThat(shapes)
+        .extracting(
+            ScheduleCatalog.Shape::id, ScheduleCatalog.Shape::line, ScheduleCatalog.Shape::color)
+        .containsExactly(tuple("41_C1", "C1", "73B6E0"), tuple("41_C2", "C2", "E93CAC"));
+    assertThat(shapes.getFirst().points().getFirst())
+        .isEqualTo(new GeoPoint(37.9746865, -1.1310781));
+    assertThat(catalog.shapes(null)).hasSize(2);
+    assertThat(catalog.shapes("10")).isEmpty();
   }
 
   @Test
