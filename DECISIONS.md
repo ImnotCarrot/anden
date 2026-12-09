@@ -285,6 +285,26 @@ Estados: **Propuesta** (pendiente de confirmar) · **Aceptada** · **Sustituida*
   - el CI tiene un job `Frontend` (formato, lint, tipos, build y tests con cobertura) que pasa a ser obligatorio en `main`;
   - oxlint no tiene todas las reglas de ESLint, aunque sí las de React y hooks que importan aquí.
 
+## D-022 · Mapa en vivo
+- **Fecha:** 2026-12-09 · **Estado:** Aceptada
+- **Contexto:** el #7 pide un mapa con los trenes de un núcleo, coloreados según el retraso, el trazado de las líneas y un panel con la información del tren. D-007 eligió MapLibre GL (react-map-gl). Hacen falta teselas gratuitas y un criterio para los colores. Los trazados exigen importar `shapes.txt`, que hoy no se importa (D-013).
+- **Opciones:**
+  - Teselas: **OpenFreeMap** (sin clave ni límites), MapTiler (clave y cuota gratuita), CARTO (solo uso no comercial en su plan gratuito) o servirlas uno mismo.
+  - Trenes en el mapa: un `Marker` de React por tren, o **una capa `circle` de MapLibre con GeoJSON**.
+  - Datos: consultar `/api/live` cada 30 s, o **el flujo SSE** (D-016).
+- **Decisión:**
+  - **OpenFreeMap** con el estilo `positron`, claro y apagado para que destaquen los trenes. Condiciones en `docs/DATA_SOURCES.md`. El estilo pone los nombres en inglés (`name_en`): la web lo descarga y lo cambia por `name:es`, que también traen las teselas. Si no puede leerlo, usa el original.
+  - **Una capa `circle`**: con 130 trenes en Rodalies, cientos de marcadores DOM se notan al mover el mapa, y una capa de MapLibre se pinta en WebGL. El relleno indica el retraso y el borde, el color de la línea.
+  - Colores del retraso: en hora (menos de 1 min, adelantos incluidos), de 1 a 5 min, más de 5 min, sin datos (`delay` nulo) y cancelado. «Sin datos» es distinto de «en hora» (D-017).
+  - **SSE con `EventSource`**: al cambiar de núcleo se cierra el flujo y se abre otro. Mientras el navegador reconecta se mantienen los últimos datos, y la cabecera dice de qué hora son.
+  - El núcleo y el tren seleccionado van en la URL (`?nucleo=51&tren=…`): se pueden compartir y el botón «atrás» funciona. Por defecto, Madrid.
+  - El mapa se encuadra con las estaciones del núcleo (`/api/stops`), sin coordenadas escritas a mano.
+  - MapLibre se carga aparte (`lazy`), porque ocupa 1,1 MB de los 1,5 MB del build. Se le indica dónde está su *worker* (prop `workerUrl`), porque lo busca junto a su propio módulo y Vite lo sirve desde otro sitio.
+  - El #7 se reparte en dos PRs, como el #17 (D-017): primero el mapa, los trenes y el panel; después los trazados, que necesitan backend.
+- **Consecuencias:**
+  - en los tests (jsdom no tiene WebGL), el mapa se sustituye por una lista de trenes. El mapa de verdad lo cubrirán los E2E (#9);
+  - si OpenFreeMap deja de funcionar, la web sigue mostrando los datos sin el mapa base y basta con cambiar la URL del estilo. Su instancia pública no tiene SLA.
+
 ---
 
 ## Anexo A · Disponibilidad de datos abiertos de transporte (verificado 2026-12-07)
