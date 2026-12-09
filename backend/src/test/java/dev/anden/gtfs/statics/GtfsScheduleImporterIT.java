@@ -1,9 +1,11 @@
 package dev.anden.gtfs.statics;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
 
 import dev.anden.TestcontainersConfiguration;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
@@ -44,6 +46,7 @@ class GtfsScheduleImporterIT {
   @Autowired GtfsScheduleImporter importer;
   @Autowired ScheduleRefresher refresher;
   @Autowired JdbcClient jdbc;
+  @Autowired MeterRegistry meters;
   @MockitoBean GtfsFeedClient client;
 
   @TempDir Path tmp;
@@ -189,6 +192,20 @@ class GtfsScheduleImporterIT {
     assertThat(refresher.refresh()).isPresent();
     assertThat(jdbc.sql("SELECT count(*) FROM feed_import").query(Integer.class).single())
         .isEqualTo(2);
+  }
+
+  @Test
+  void refresherCountsImportsAndFailures() {
+    long imports = meters.get("anden.gtfs.import").timer().count();
+    double failures = meters.get("anden.gtfs.import.failures").counter().count();
+    given(client.fetch()).willReturn(feed);
+    refresher.refresh();
+
+    given(client.fetch()).willThrow(new IllegalStateException("Renfe is down"));
+    assertThatThrownBy(refresher::refresh).hasMessage("Renfe is down");
+
+    assertThat(meters.get("anden.gtfs.import").timer().count()).isEqualTo(imports + 1);
+    assertThat(meters.get("anden.gtfs.import.failures").counter().count()).isEqualTo(failures + 1);
   }
 
   private static int expectedRows(String table) {
