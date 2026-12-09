@@ -275,3 +275,21 @@ Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
   - el trazado de Madrid ocupa 44 KB (12 KB con gzip) y el de Rodalies, 97 KB;
   - 68 viajes de la ventana no tienen trazado (son de 2 líneas). Esas líneas no se dibujan, pero sus trenes sí aparecen;
   - si Renfe cambiara la forma de nombrar los `_INV`, se dibujarían los dos sentidos uno encima del otro, sin más efecto.
+
+## D-024 · Panel de estación e incidencias
+- **Fecha:** 2026-12-09 · **Estado:** Aceptada
+- **Contexto:** el #8 pide una pantalla de salidas como la de los andenes, con el retraso en directo, y una página de incidencias, que se vean bien en el móvil y sean accesibles. La API ya lo da todo (`/api/stops/{id}/departures` y `/api/alerts`, D-017 y D-018), así que es solo frontend.
+- **Opciones:**
+  - Para refrescar el panel: pedirlo cada 30 s, o un flujo SSE por estación.
+  - Para buscar estaciones: un endpoint de búsqueda nuevo, o filtrar en el navegador la lista del núcleo (`/api/stops`).
+  - Para el panel: una tabla o una lista de tarjetas.
+- **Decisión:**
+  - El panel lo pido cada 30 s con TanStack Query (`refetchInterval`), que es lo mismo que tarda el backend en leer Renfe. Un flujo SSE por estación me obligaría a montar en el backend otra suscripción por parada, y para una pantalla que se mira un rato no compensa. Los avisos los pido cada minuto.
+  - La búsqueda la hago en el navegador sobre las estaciones del núcleo, sin distinguir mayúsculas ni acentos («cercanias» encuentra «Cercanías»). Madrid tiene unas 95 y Rodalies unas 200, así que no merece un endpoint.
+  - El panel es una `<table>` con su `caption`, porque es tabla de verdad (hora, línea, destino, estado) y así un lector de pantalla puede ir por columnas. Es oscuro, como los de las estaciones. Cuando el retraso o el adelanto llega al minuto, enseño la hora estimada y debajo la prevista tachada. El estado siempre va en texto («3 min tarde», «Sin datos», «Cancelado») y no solo con el color.
+  - Debajo del panel aviso de que las horas estimadas son orientativas, porque Renfe solo da el retraso hasta la próxima parada y yo lo aplico al resto del recorrido (D-017).
+  - Los avisos se ven tal cual los publica Renfe, con sus etiquetas, sus saltos de línea y el euskera (D-018). Si nombran estaciones, enlazan a su panel. En la página de una estación salen encima de las salidas, también los de las líneas que paran allí.
+  - Rutas: `/estaciones?nucleo=`, `/estaciones/:id` e `/incidencias?nucleo=`. El núcleo va en la URL, como en el mapa (D-022), y desde el panel de un tren en el mapa se puede ir a la estación donde está.
+- **Consecuencias:**
+  - cada pantalla de estación abierta hace una petición cada 30 s; con los horarios en memoria y una consulta indexada (D-017), el backend lo aguanta de sobra;
+  - en el móvil la tabla tiene cuatro columnas y los destinos largos se parten en dos líneas, pero cabe sin scroll horizontal.
