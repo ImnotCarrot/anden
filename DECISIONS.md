@@ -313,3 +313,16 @@ Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
   - el job `E2E` del CI construye la imagen, levanta el entorno y pasa los tests en escritorio y en móvil;
   - el GTFS recortado ocupa 1,6 MB (un día completo, 4 978 viajes). Si cambio el formato de los datos, tengo que volver a grabar los feeds y regenerarlo con el script;
   - los tests pueden comprobar datos concretos de la grabación (94 trenes en Madrid, el retraso de un tren), pero las salidas dependen del reloj, que sigue avanzando, así que en el panel solo compruebo que hay salidas.
+
+## D-026 · Cómo leo los estados de los trenes de Renfe
+- **Fecha:** 2026-12-10 · **Estado:** Aceptada
+- **Contexto:** para registrar la puntualidad (#10) necesito saber cuándo sale un tren de cada parada. Grabé 10 minutos del feed (ver `docs/DATA_SOURCES.md`) y vi que Renfe usa `IN_TRANSIT_TO X` cuando el tren acaba de salir de X, y no cuando va hacia X, que es lo que dice la especificación de GTFS-RT. anden lo leía según la especificación, así que el panel del tren decía «De camino a» la parada de la que acababa de salir, y el recorrido del viaje no la marcaba como pasada (#42).
+- **Opciones:** seguir la especificación, o leer el feed como lo usa Renfe.
+- **Decisión:**
+  - Leo el feed como lo usa Renfe. Al leerlo traduzco `IN_TRANSIT_TO` a un estado propio, `DEPARTED_FROM`, para que el resto del código no tenga que saber de esta rareza. Sigue siendo lo que publica Renfe, solo con el nombre que le corresponde.
+  - En la API, el estado pasa de `in_transit` a `departed`, y en la web, de «De camino a» a «Ha salido de». No mantengo el valor antiguo porque estamos en 0.x y el único cliente es la web.
+  - Una vez que el tren ha salido de una parada, la doy por pasada en el recorrido y su hora prevista pasa a ser la de salida.
+  - Si una posición llega sin estado, la trato como `INCOMING_AT`: no doy por pasada una parada sin pruebas.
+- **Consecuencias:**
+  - el registro de puntualidad puede usar el momento en que el tren sale de cada parada;
+  - si Renfe empieza a seguir la especificación, lo notaré en los datos (veré `IN_TRANSIT_TO` antes de `STOPPED_AT` en la misma parada) y bastará con cambiar la traducción en `FeedMapper`.
