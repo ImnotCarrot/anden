@@ -354,3 +354,21 @@ Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
   - en una prueba de 5 minutos con datos reales, con el sondeo cada 30 s, guardé 622 observaciones de 391 trenes (236 de salida, 240 de parado y 146 de llegada);
   - cada fila ocupa unos 180 B contando el índice. Con 67 000 paradas al día como mucho, son unos 12 MB diarios y 360 MB para los 30 días de detalle. Cabe en una BD de 1 GB, pero es lo que más ocupa: si hace falta, puedo guardar menos días;
   - las observaciones de «llegando» y «parado» miden más bien el retraso de llegada. La agregación tendrá que decidir si las mezcla con las de salida o las separa.
+
+## D-028 · Agregación diaria de la puntualidad
+- **Fecha:** 2026-12-10 · **Estado:** Aceptada
+- **Contexto:** el #11 pide agregar cada noche por línea, estación, hora y día en `punctuality_daily`, borrar las particiones antiguas y que repetirlo no duplique nada. En D-027 dejé pendiente qué observaciones cuentan: las de «llegando» y «parado» miden más bien el retraso de llegada, y las de «ha salido», el de salida.
+- **Opciones:**
+  - Qué agregar: solo las salidas, o las tres pruebas mezcladas.
+  - Qué guardar por grupo: percentiles, o contadores que se puedan sumar entre días.
+  - Cuándo agregar: solo el día anterior, o todos los días pendientes.
+- **Decisión:**
+  - Solo cuento las salidas («ha salido», D-027), que son las más fiables. Para cada línea, estación y hora de la salida prevista guardo también cuántas salidas había en el horario. Así se ve la cobertura (cuántas vi de las que había) en lugar de esconder las que no vi.
+  - Las salidas previstas las saco de `stop_time` del día, sin contar la última parada de cada viaje, que es una llegada. Cuento también las rutas de autobús (`route_type` 3): pensaba dejarlas fuera, pero algunos de sus viajes sí envían posiciones (8 en la grabación del día 10, entre ellos la C9 de Madrid). Si el horario de ese día ya no está cargado (D-009), dejo `scheduled` a `null` en lugar de poner un 0 que no es cierto.
+  - Por grupo guardo contadores que se pueden sumar entre días, horas o estaciones: salidas vistas, en hora (menos de 1 minuto, adelantos incluidos), de 1 a 5 minutos y de más de 5 (los mismos umbrales que los colores del mapa, D-022), y la suma y el máximo del retraso. Los percentiles no se pueden sumar, y para la web (#18) basta con la media y el reparto por tramos.
+  - Cada día se agrega en una transacción: borro sus filas e inserto las nuevas. Lo apunto en `punctuality_day` con sus totales, así que repetirlo da el mismo resultado.
+  - El job corre a las 04:30 (`anden.punctuality.cron`), cuando ya han terminado los trenes que pasan de medianoche. También corre al arrancar. Agrega todos los días anteriores a hoy que no estén agregados, así que recupera las noches en las que el servidor estuvo apagado.
+  - Después borra las particiones de más de 30 días (`anden.punctuality.retention-days`). Si alguna no estaba agregada, la agrega antes de borrarla. Si algo falla, no borra nada.
+- **Consecuencias:**
+  - con datos reales, el día 10 tenía 62 210 salidas previstas. En los 5 minutos que grabé vi 261, todas de la hora de las 11 de Madrid;
+  - el histórico agregado crece unas 18 000 filas al día (las del día 10), una por línea, estación y hora con servicio. Es más de lo que calculé en D-009, porque también guardo las horas sin observaciones (para la cobertura). Si llega a pesar demasiado, puedo dejar de guardar las filas con `observed = 0` y calcular la cobertura en `punctuality_day`.
