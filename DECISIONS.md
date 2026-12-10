@@ -486,3 +486,24 @@ Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
   - al escribir las reglas vi que `punctuality` también usa `gtfs.realtime`: lee el estado del tren, que llega dentro de `LiveTrain`. No es un error, así que lo he puesto en la tabla;
   - lo probé metiendo a propósito una dependencia prohibida y un tipo de protobuf fuera de su módulo, y fallaron las tres reglas;
   - si un cambio necesita una dependencia nueva entre módulos, tendré que tocar a la vez la regla y la tabla.
+
+## D-034 · Arranque con el PC y consumo en reposo
+- **Fecha:** 2026-12-10 · **Estado:** Aceptada
+- **Contexto:** anden corre en mi PC (D-030), que también uso para todo lo demás, así que tiene que volver solo al encenderlo y gastar lo menos posible mientras tanto. Medí cinco minutos de la producción en reposo, sin visitas. La VM de Docker gastaba 17,2 s de CPU (un 5,7 % de un núcleo), pero los contenedores solo sumaban 5,7 s: el resto se iba en Docker, sobre todo arrancando los healthchecks, uno cada 10 s en tres contenedores. El backend ocupaba 407 MB con solo 48 MB de heap en uso.
+- **Opciones:**
+  - Healthchecks: dejarlos cada 10 s, quitarlos, o espaciarlos sin retrasar a quien espera a que un contenedor esté listo.
+  - Memoria del backend: bajar el `-Xmx`, cambiar de recolector o ajustar cómo crece el heap.
+  - En la web: mantener el flujo SSE abierto siempre, o cerrarlo cuando no se ve la página.
+- **Decisión:**
+  - Los healthchecks de la BD, el backend y la web se hacen cada 2 s mientras arrancan (`start_interval`) y cada minuto después. Así el `updater`, los E2E y el `depends_on` siguen sin esperar de más. Docker no reinicia los contenedores que fallan el healthcheck, así que comprobarlo más a menudo no me daba nada.
+  - El backend usa el recolector serie y empieza con 64 MB de heap. Con G1, y sobre todo con el heap inicial por defecto (1/64 de la memoria que ve el contenedor, 367 MB en este PC), reservaba y llenaba mucho más de lo que usa. El `-Xmx512m` de D-010 se queda: es el techo para la importación diaria.
+  - `MALLOC_ARENA_MAX=2` en la imagen, porque glibc abre una arena por núcleo y el PC tiene 16.
+  - En producción el backend tiene 2 núcleos (`cpus: 2`). La JVM dimensiona sus hilos con eso (de 56 a 32) y la importación no puede llevarse el PC por delante.
+  - La web cierra el flujo SSE cuando la pestaña lleva un minuto oculta y lo vuelve a abrir al volver, conservando los últimos datos. El servidor empieza cada flujo con el estado actual (D-016), así que no se pierde nada. El panel de salidas y los avisos ya dejaban de pedirse en segundo plano (TanStack Query).
+  - No toco PostgreSQL: escribe unos 80 KB de WAL por minuto y ocupa unos 45 MB, y ajustarlo no compensa.
+- **Consecuencias:**
+  - en los mismos cinco minutos, la VM pasa de 17,2 s a 11,1 s de CPU; la web, de 1,0 s a 0,2 s; la BD, de 1,8 s a 0,6 s, y el backend, de 2,6 s a 1,7 s;
+  - el backend pasa de 407 MB a 243 MB, con 9 recolecciones en 9 minutos que suman 71 ms;
+  - un contenedor que deja de responder tarda hasta 3 minutos en salir como `unhealthy`, en lugar de 30 s;
+  - reiniciando Docker Desktop (lo mismo que pasa al encender el PC), la web responde por Funnel con trenes a los 14 s, sin ningún reinicio fallido: el backend llega a conectar con la BD a la primera aunque Docker arranca todos los contenedores a la vez, sin esperar al `depends_on`. PostgreSQL se apaga limpio al parar Docker;
+  - todo depende de que alguien inicie sesión en Windows: Docker Desktop arranca al iniciar sesión, y Tailscale también está ligado al usuario. Si Windows se reinicia solo para actualizarse y se queda en la pantalla de inicio de sesión, la web no vuelve hasta que entro.
