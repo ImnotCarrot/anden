@@ -163,7 +163,7 @@ public class ScheduleCatalog {
             SELECT req.trip_id, req.stop_id, t.service_date, r.route_id, r.nucleo_id,
                    r.short_name, r.color, r.text_color,
                    coalesce(t.headsign, last_stop.name) AS destination,
-                   s.name AS stop_name, st.arrival_at, st.departure_at
+                   s.name AS stop_name, st.stop_sequence, st.arrival_at, st.departure_at
             FROM req
             JOIN t USING (trip_id)
             JOIN route r ON r.route_id = t.route_id
@@ -175,7 +175,7 @@ public class ScheduleCatalog {
             LEFT JOIN stop last_stop ON last_stop.stop_id = ls.stop_id
             LEFT JOIN stop s ON s.stop_id = req.stop_id
             LEFT JOIN LATERAL (
-              SELECT st.arrival_at, st.departure_at FROM stop_time st
+              SELECT st.stop_sequence, st.arrival_at, st.departure_at FROM stop_time st
               WHERE st.trip_id = t.trip_id AND st.service_date = t.service_date
                 AND st.stop_id = req.stop_id
               ORDER BY st.stop_sequence LIMIT 1
@@ -200,7 +200,8 @@ public class ScheduleCatalog {
                   rs.getString("destination"),
                   rs.getString("stop_name"),
                   arrival == null ? null : arrival.toInstant(),
-                  departure == null ? null : departure.toInstant()));
+                  departure == null ? null : departure.toInstant(),
+                  rs.getObject("stop_sequence", Integer.class)));
           return null;
         })
         .list();
@@ -385,6 +386,7 @@ public class ScheduleCatalog {
    * @param stopName name of the requested stop; null if unknown
    * @param arrivalAt scheduled arrival at the requested stop; null if the trip does not call there
    * @param departureAt scheduled departure from the requested stop
+   * @param stopSequence of the requested stop within the trip; null if the trip does not call there
    */
   public record TripContext(
       LocalDate serviceDate,
@@ -396,7 +398,8 @@ public class ScheduleCatalog {
       String destination,
       String stopName,
       Instant arrivalAt,
-      Instant departureAt) {}
+      Instant departureAt,
+      Integer stopSequence) {}
 
   public record Nucleo(String id, String name, int routes, int stops) {}
 

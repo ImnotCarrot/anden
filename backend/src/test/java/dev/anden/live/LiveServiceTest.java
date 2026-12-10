@@ -62,7 +62,8 @@ class LiveServiceTest {
         "Águilas",
         "Lorca-Sutullena",
         SCHEDULED_ARRIVAL,
-        SCHEDULED_DEPARTURE);
+        SCHEDULED_DEPARTURE,
+        5);
   }
 
   @Test
@@ -105,7 +106,9 @@ class LiveServiceTest {
                 420,
                 SCHEDULED_ARRIVAL.plusSeconds(420),
                 false,
-                POSITIONS_AT));
+                POSITIONS_AT,
+                LocalDate.of(2026, 12, 8),
+                5));
     assertThat(events).containsExactly(new LiveStateUpdated(state));
   }
 

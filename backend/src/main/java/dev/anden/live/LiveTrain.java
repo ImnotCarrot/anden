@@ -2,6 +2,7 @@ package dev.anden.live;
 
 import dev.anden.gtfs.realtime.VehiclePosition.VehicleStatus;
 import java.time.Instant;
+import java.time.LocalDate;
 
 /**
  * A train in service right now, with its schedule context. Schedule fields are null when the trip
@@ -16,6 +17,8 @@ import java.time.Instant;
  * @param delaySeconds reported delay; null if the trip updates feed has none for this train
  * @param expectedAt {@code scheduledAt + delaySeconds}; null if either is unknown
  * @param positionAt when the position was measured
+ * @param serviceDate of the trip in the schedule; null if it is not in the imported window
+ * @param stopSequence of {@code stopId} within the trip; null if unknown
  */
 public record LiveTrain(
     String tripId,
@@ -36,4 +39,6 @@ public record LiveTrain(
     Integer delaySeconds,
     Instant expectedAt,
     boolean canceled,
-    Instant positionAt) {}
+    Instant positionAt,
+    LocalDate serviceDate,
+    Integer stopSequence) {}
