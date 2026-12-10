@@ -109,7 +109,9 @@ public class LiveService {
         delay,
         scheduled != null && delay != null ? scheduled.plusSeconds(delay) : null,
         update != null && update.canceled(),
-        v.timestamp());
+        v.timestamp(),
+        context != null ? context.serviceDate() : null,
+        context != null ? context.stopSequence() : null);
   }
 
   /** The prediction for the train's own stop if there is one, else the trip-level delay. */

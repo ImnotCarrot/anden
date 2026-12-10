@@ -117,9 +117,11 @@ class ScheduleCatalogIT {
                 "Águilas",
                 "Lorca-Sutullena",
                 Instant.parse("2026-12-08T21:17:00Z"),
-                Instant.parse("2026-12-08T21:30:00Z")));
+                Instant.parse("2026-12-08T21:30:00Z"),
+                5));
     assertThat(contexts.get(c2Unknown).arrivalAt()).isNull();
     assertThat(contexts.get(c2Unknown).stopName()).isNull();
+    assertThat(contexts.get(c2Unknown).stopSequence()).isNull();
     assertThat(contexts.get(c1NoStop).destination()).isNotBlank();
     assertThat(catalog.tripContexts(List.of(), LocalDate.of(2026, 12, 8))).isEmpty();
   }
