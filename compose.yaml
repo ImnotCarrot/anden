@@ -1,0 +1,44 @@
+# anden in one command, reading the real Renfe feeds: docker compose up
+# Then open http://localhost:8090. It uses the images published from main; to build them from
+# this checkout instead: docker compose up --build
+# Production (D-030, D-031) is infra/docker-compose.prod.yml; development, infra/docker-compose.yml.
+name: anden-local
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: anden
+      POSTGRES_USER: anden
+      POSTGRES_PASSWORD: anden
+      TZ: Europe/Madrid
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U anden -d anden"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    image: ghcr.io/imnotcarrot/anden-backend:main
+    build: backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ANDEN_DB_URL: jdbc:postgresql://db:5432/anden
+      ANDEN_DB_USER: anden
+      ANDEN_DB_PASSWORD: anden
+
+  web:
+    image: ghcr.io/imnotcarrot/anden-web:main
+    build: frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8090:8080"
+
+volumes:
+  db-data:
