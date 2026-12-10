@@ -136,9 +136,6 @@ class TripController {
 
   record StopRef(String id, String name) {}
 
-  /**
-   * @param generatedAt when the board was computed
-   */
   record DeparturesResponse(
       StopRef stop, Instant generatedAt, List<DepartureResponse> departures) {}
 

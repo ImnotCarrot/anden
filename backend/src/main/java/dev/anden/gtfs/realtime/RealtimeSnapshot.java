@@ -9,7 +9,6 @@ import java.util.Map;
  * Immutable picture of the realtime feeds at one moment. When a feed fails, its previous data stays
  * in the snapshot and only its {@link FeedStatus} changes.
  *
- * @param takenAt when this snapshot was built
  * @param tripUpdates keyed by trip id
  */
 public record RealtimeSnapshot(

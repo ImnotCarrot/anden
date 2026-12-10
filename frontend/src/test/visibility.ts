@@ -9,7 +9,6 @@ export function setVisibility(state: DocumentVisibilityState, notify = true) {
   }
 }
 
-/** Back to jsdom's own value. */
 export function resetVisibility() {
   Reflect.deleteProperty(document, 'visibilityState')
 }

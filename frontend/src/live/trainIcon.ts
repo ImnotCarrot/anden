@@ -2,11 +2,7 @@
 export const TRAIN_ICON_PIXEL_RATIO = 2
 const SIZE = 28
 
-/**
- * A train seen from the front, as MapLibre wants an image: the body with its
- * windscreen and lights cut out, on two short legs for the rails. Drawn in
- * code so there is no file to load. Null where there is no canvas (jsdom).
- */
+/** Drawn in code, so there is no file to load. Null without a canvas (jsdom). */
 export function trainIcon(color: string): ImageData | null {
   const canvas = document.createElement('canvas')
   canvas.width = SIZE

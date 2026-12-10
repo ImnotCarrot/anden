@@ -11,7 +11,6 @@ export const MAX_GLIDE_KM = 5
 
 export type Position = [lon: number, lat: number]
 
-/** Smooth start and end, so the movement does not look mechanical. */
 export function easeInOut(t: number): number {
   const x = Math.min(1, Math.max(0, t))
   return x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2

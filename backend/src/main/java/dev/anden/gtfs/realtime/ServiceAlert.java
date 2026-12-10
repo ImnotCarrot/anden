@@ -10,7 +10,6 @@ import java.util.List;
  * @param cause GTFS-RT cause name, null if not given
  * @param effect GTFS-RT effect name, null if not given
  * @param header short text, null if not given
- * @param description full text
  */
 public record ServiceAlert(
     String id,

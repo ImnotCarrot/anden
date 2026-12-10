@@ -19,8 +19,6 @@ services:
       - db-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U anden -d anden"]
-      # Every 2 s while it starts and every minute after: each check is a process that Docker
-      # starts inside the container, and at 10 s they were most of the idle CPU (D-034).
       interval: 60s
       start_period: 60s
       start_interval: 2s
@@ -37,10 +35,8 @@ services:
       ANDEN_DB_URL: jdbc:postgresql://db:5432/anden
       ANDEN_DB_USER: anden
       ANDEN_DB_PASSWORD: ${ANDEN_DB_PASSWORD}
-      # Up to 512 MB of heap, the budget of D-010, whatever the machine has. The rest as in the
-      # image: it starts at 64 MB, with the serial collector (D-034).
+      # 512 MB, the budget of D-010, whatever the machine has.
       JAVA_TOOL_OPTIONS: -Xms64m -Xmx512m -XX:+UseSerialGC
-    # Two cores: the JVM sizes its threads for them, and the daily import cannot take over the PC.
     cpus: 2
     volumes:
       # Cached GTFS zip, so a restart does not download it again.

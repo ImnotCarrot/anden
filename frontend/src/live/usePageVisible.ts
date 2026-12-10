@@ -1,17 +1,12 @@
 import { useEffect, useState } from 'react'
 
-/** How long a page can stay in the background before it counts as hidden. */
 export const HIDDEN_GRACE_MS = 60_000
 
 function isVisible(): boolean {
   return document.visibilityState !== 'hidden'
 }
 
-/**
- * Whether the page is being looked at. It turns false only after the page has
- * been hidden for `graceMs` (a quick switch to another tab changes nothing)
- * and true again as soon as it is shown.
- */
+/** False once the page has been hidden for `graceMs`, true again when shown. */
 export function usePageVisible(graceMs = HIDDEN_GRACE_MS): boolean {
   const [visible, setVisible] = useState(isVisible)
 

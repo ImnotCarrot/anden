@@ -44,7 +44,6 @@ export function Layout() {
   )
 }
 
-/** A platform edge with a train on it: the name of the project. */
 function Logo() {
   return (
     <svg

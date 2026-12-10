@@ -13,8 +13,6 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param interval minimum time between two reads of the same feed; the feed's own {@code max-age}
  *     is respected if it is longer
  * @param maxBackoff longest wait after repeated failures
- * @param userAgent identifies anden to the data provider
- * @param timeout connect and request timeout of each read
  * @param staleAfter a feed whose data is older than this makes the health {@code DEGRADED}
  */
 @ConfigurationProperties("anden.realtime")

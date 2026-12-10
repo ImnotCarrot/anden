@@ -30,8 +30,6 @@ public record TripView(
   }
 
   /**
-   * One stop of the trip.
-   *
    * @param delaySeconds delay expected at this stop; null if unknown, passed or cancelled
    * @param passed the train has already left this stop
    */
