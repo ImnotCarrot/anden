@@ -12,7 +12,7 @@ export function AlertCard({ alert }: { alert: Alert }) {
   return (
     <article
       aria-labelledby={`alert-${alert.id}`}
-      className="rounded border border-amber-300 bg-amber-50 p-3"
+      className="rounded-2xl border-l-4 border-amber-400 bg-white p-4 shadow-sm ring-1 ring-slate-900/5"
     >
       <h3 id={`alert-${alert.id}`} className="sr-only">
         Aviso {alert.id}

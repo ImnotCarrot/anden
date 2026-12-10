@@ -1,5 +1,54 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-brand-50: #eef6ff;
+  --color-brand-100: #d9eaff;
+  --color-brand-500: #2f7bf5;
+  --color-brand-600: #1d63e0;
+  --color-brand-700: #1a50b5;
+  --color-ink: #0b1324;
+}
+
+@layer base {
+  html {
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+}
+
+/* MapLibre's controls, in the same rounded style as the rest of the page. */
+.maplibregl-ctrl-group {
+  border-radius: 0.75rem !important;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.12) !important;
+  overflow: hidden;
+}
+
+/* On a phone the map is zoomed with two fingers, and the buttons would sit
+   under the train panel. */
+@media (max-width: 639px) {
+  .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group {
+    display: none !important;
+  }
+}
+
+/* A soft ripple behind the dot that says the stream is live. */
+@keyframes live-ping {
+  75%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+.live-ping {
+  animation: live-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-ping {
+    animation: none;
+  }
 }
