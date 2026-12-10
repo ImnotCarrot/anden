@@ -326,3 +326,31 @@ Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
 - **Consecuencias:**
   - el registro de puntualidad puede usar el momento en que el tren sale de cada parada;
   - si Renfe empieza a seguir la especificación, lo notaré en los datos (veré `IN_TRANSIT_TO` antes de `STOPPED_AT` en la misma parada) y bastará con cambiar la traducción en `FeedMapper`.
+
+## D-027 · Observaciones de puntualidad
+- **Fecha:** 2026-12-10 · **Estado:** Aceptada
+- **Contexto:** el #10 pide guardar el retraso de cada tren en cada parada, en una tabla particionada por día y con un upsert para que repetir no duplique. En los 10 minutos que grabé (ver `docs/DATA_SOURCES.md`) vi cuatro cosas que importan aquí:
+  - el feed no dice a qué hora sale un tren de una parada, solo su estado en cada lectura (llegando, parado o ha salido, D-026);
+  - el retraso es siempre el del viaje, en minutos enteros;
+  - el retraso crece mientras el tren está parado;
+  - en el 89 % de las paradas intermedias veo el tren parado al menos una vez.
+- **Opciones:**
+  - Detectar el paso con un estado en memoria por tren (en qué parada estaba antes), o guardar en cada lectura lo que se ve y dejar que la base de datos se quede con lo mejor.
+  - Qué retraso guardar: el primero que veo en la parada, el último, o el de la salida.
+  - De dónde sacar el horario: una consulta propia, o el `LiveState`, que ya lo une con cada tren una vez por instantánea (D-016).
+- **Decisión:**
+  - Con cada `LiveState` guardo una observación por tren en la parada a la que se refiere su posición: el retraso que da Renfe, la hora prevista y qué prueba tengo de que estaba allí («llegando», «parado» o «ha salido»).
+  - Hago un upsert por fecha de servicio, viaje y secuencia de la parada, que solo cambia la fila si la prueba nueva es mejor: «ha salido» > «parado» > «llegando». Con la misma prueba se queda la primera. Así:
+    - el retraso de salida es el del momento en que veo salir el tren, y no crece mientras va hacia la siguiente parada;
+    - un tren parado al final del recorrido o que no se mueve no infla su retraso;
+    - un salto del GPS hacia atrás no deshace una salida;
+    - repetir una lectura no cambia nada.
+  - No guardo nada sin estado en memoria, así que un reinicio no pierde ni duplica datos.
+  - No me invento las paradas que no veo (un tren que se salta dos entre lecturas). Tampoco guardo los trenes cancelados, los que no tienen retraso ni los que no están en el horario.
+  - El módulo `punctuality` escucha `LiveStateUpdated`. A cada tren le añado la fecha de servicio y la secuencia de su parada, que ya venían en la misma consulta. Guardo la línea, el núcleo y la ruta en cada fila, porque los horarios solo duran tres días (D-009) y el detalle dura 30.
+  - Una partición por fecha de servicio, que la aplicación crea antes de escribir en ella. Las antiguas las borrará la agregación nocturna (#11).
+  - Métricas: `anden.punctuality.observations` (filas nuevas o mejoradas) y `anden.punctuality.failures`.
+- **Consecuencias:**
+  - en una prueba de 5 minutos con datos reales, con el sondeo cada 30 s, guardé 622 observaciones de 391 trenes (236 de salida, 240 de parado y 146 de llegada);
+  - cada fila ocupa unos 180 B contando el índice. Con 67 000 paradas al día como mucho, son unos 12 MB diarios y 360 MB para los 30 días de detalle. Cabe en una BD de 1 GB, pero es lo que más ocupa: si hace falta, puedo guardar menos días;
+  - las observaciones de «llegando» y «parado» miden más bien el retraso de llegada. La agregación tendrá que decidir si las mezcla con las de salida o las separa.
