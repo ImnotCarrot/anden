@@ -22,4 +22,12 @@ class ApiExceptionHandler {
     problem.setTitle(e.title());
     return problem;
   }
+
+  @ExceptionHandler(BadRequestException.class)
+  ProblemDetail badRequest(BadRequestException e) {
+    ProblemDetail problem =
+        ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+    problem.setTitle(e.title());
+    return problem;
+  }
 }
