@@ -22,7 +22,9 @@ COPY --from=build /app/application/ ./
 USER anden
 EXPOSE 8080
 # The GTFS zip is cached in /app/data/gtfs (anden.gtfs.cache-dir is relative to the working dir).
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
+# The serial collector is the lightest one for a heap this small, and glibc, which keeps a malloc
+# arena per core, is fine with two: most of the memory of the process was not the heap (D-034).
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+UseSerialGC" MALLOC_ARENA_MAX=2
 # Checked every 2 s while it starts, so whoever waits for it is not held up, and every minute after.
 HEALTHCHECK --interval=60s --timeout=3s --start-period=60s --start-interval=2s \
   CMD curl -fsS http://localhost:8080/actuator/health/readiness || exit 1
