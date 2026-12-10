@@ -9,12 +9,9 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 /**
  * Settings under {@code anden.gtfs.*}.
  *
- * @param url GTFS zip published by Renfe Data
  * @param cacheDir where the last downloaded zip and its validators are kept
  * @param cron when the daily refresh runs (Europe/Madrid); "-" disables it
  * @param importOnStartup refresh in the background when the application starts
- * @param userAgent identifies anden to the data provider
- * @param timeout connect and request timeout for the download
  */
 @ConfigurationProperties("anden.gtfs")
 public record GtfsProperties(

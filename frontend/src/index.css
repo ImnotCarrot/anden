@@ -21,7 +21,6 @@
   }
 }
 
-/* MapLibre's controls, in the same rounded style as the rest of the page. */
 .maplibregl-ctrl-group {
   border-radius: 0.75rem !important;
   box-shadow: 0 1px 3px rgb(15 23 42 / 0.12) !important;
@@ -36,7 +35,6 @@
   }
 }
 
-/* A soft ripple behind the dot that says the stream is live. */
 @keyframes live-ping {
   75%,
   100% {

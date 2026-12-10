@@ -8,7 +8,6 @@ import java.time.Instant;
  * @param feedTimestamp header timestamp of the data in use (when Renfe produced it); null until the
  *     first successful read
  * @param lastSuccessAt last time the feed was read (200 or 304)
- * @param lastAttemptAt last time a read was attempted
  * @param consecutiveFailures failed reads since the last success
  * @param lastError message of the last failure, null after a success
  * @param entities number of entities in the data in use

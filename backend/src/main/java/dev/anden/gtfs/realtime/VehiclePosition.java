@@ -26,9 +26,7 @@ public record VehiclePosition(
    * incoming, stopped, departed (see {@link FeedMapper}).
    */
   public enum VehicleStatus {
-    /** Approaching {@code stopId}. */
     INCOMING_AT,
-    /** At {@code stopId}. */
     STOPPED_AT,
     /** Has just left {@code stopId} and is on its way to the next stop. */
     DEPARTED_FROM

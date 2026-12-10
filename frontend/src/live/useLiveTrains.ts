@@ -17,9 +17,7 @@ interface State {
 
 /**
  * Trains of a núcleo, kept up to date over Server-Sent Events (D-016). The
- * stream is closed while the page is in the background, keeping the last data,
- * and opened again when it comes back: the server starts every stream with the
- * current state (D-034).
+ * stream is paused while the page is hidden.
  */
 export function useLiveTrains(nucleo: string): Omit<State, 'nucleo'> {
   const visible = usePageVisible()
