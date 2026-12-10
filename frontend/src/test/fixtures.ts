@@ -2,6 +2,7 @@ import type { Alert, AlertsResponse } from '../api/alerts'
 import type { Departure, DeparturesResponse } from '../api/departures'
 import type { LiveResponse, Train } from '../api/live'
 import type { Nucleo } from '../api/nucleos'
+import type { PunctualityResponse, Stats } from '../api/punctuality'
 import type { Shapes } from '../api/shapes'
 import type { Stop } from '../api/stops'
 
@@ -141,4 +142,84 @@ export function alert(overrides: Partial<Alert> = {}): Alert {
 
 export function alerts(list: Alert[]): AlertsResponse {
   return { feedTimestamp: '2026-12-09T17:04:10Z', alerts: list }
+}
+
+/** Departures of a group; by default 100 seen out of 120, 80 on time. */
+export function stats(overrides: Partial<Stats> = {}): Stats {
+  return {
+    scheduled: 120,
+    observed: 100,
+    onTime: 80,
+    late: 15,
+    veryLate: 5,
+    meanDelay: 45,
+    maxDelay: 600,
+    ...overrides,
+  }
+}
+
+/** Two days in Madrid: Tuesday 8 and Wednesday 9 December. */
+export function punctuality(
+  overrides: Partial<PunctualityResponse> = {},
+): PunctualityResponse {
+  return {
+    nucleo: '10',
+    from: '2026-11-11',
+    to: '2026-12-10',
+    aggregatedDays: 2,
+    available: { first: '2026-12-08', last: '2026-12-09' },
+    summary: stats({
+      scheduled: 240,
+      observed: 200,
+      onTime: 160,
+      late: 30,
+      veryLate: 10,
+    }),
+    lines: [
+      {
+        nucleo: '10',
+        name: 'C1',
+        color: '#73B6E0',
+        textColor: '#FFFFFF',
+        stats: stats({ onTime: 70 }),
+      },
+      {
+        nucleo: '10',
+        name: 'C5',
+        color: '#FCB30C',
+        textColor: '#FFFFFF',
+        stats: stats({ onTime: 90 }),
+      },
+      {
+        nucleo: '10',
+        name: 'C9',
+        color: null,
+        textColor: null,
+        stats: stats({ scheduled: 8, observed: 3, onTime: 3 }),
+      },
+    ],
+    stops: [
+      {
+        id: '18000',
+        name: 'Madrid-Atocha Cercanías',
+        stats: stats({ onTime: 60 }),
+      },
+      { id: '35609', name: 'Humanes', stats: stats({ onTime: 95 }) },
+      { id: '99999', name: null, stats: stats({ observed: 5, onTime: 5 }) },
+    ],
+    hours: [
+      { weekday: 2, hour: 7, stats: stats({ onTime: 97 }) },
+      { weekday: 3, hour: 0, stats: stats({ onTime: 40 }) },
+      {
+        weekday: 3,
+        hour: 23,
+        stats: stats({ scheduled: 4, observed: 0, onTime: 0 }),
+      },
+    ],
+    days: [
+      { date: '2026-12-08', stats: stats() },
+      { date: '2026-12-09', stats: stats({ scheduled: null }) },
+    ],
+    ...overrides,
+  }
 }
