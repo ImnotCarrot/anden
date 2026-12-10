@@ -1,0 +1,19 @@
+{
+  "name": "anden-e2e",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end tests: the built frontend against the backend replaying recorded Renfe feeds.",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "prettier": "^3.10.2",
+    "typescript": "~7.0.2"
+  }
+}
