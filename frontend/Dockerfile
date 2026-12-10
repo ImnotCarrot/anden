@@ -2,7 +2,7 @@
 # API to the backend so the browser sees a single origin (D-021, D-031).
 # Build from frontend/: docker build -t anden-web .
 
-FROM node:24-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
