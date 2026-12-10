@@ -9,7 +9,8 @@ anden/
 ├── frontend/     React 19 + TypeScript + Vite, y la imagen que la sirve con Caddy
 ├── e2e/          Playwright y los feeds grabados que sirve WireMock
 ├── infra/        docker-compose de desarrollo, E2E y producción
-├── docs/         este documento, fuentes de datos, diagramas
+├── docs/         este documento, fuentes de datos y capturas
+├── compose.yaml  todo en un comando: docker compose up
 └── .github/      CI, releases, plantillas, Dependabot
 ```
 

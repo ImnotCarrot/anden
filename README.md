@@ -2,7 +2,11 @@
 
 Cercanías de Renfe en tiempo real y un histórico propio de puntualidad, hecho con los datos abiertos oficiales de Renfe (GTFS y GTFS-Realtime).
 
-> 🚧 Lo estoy construyendo. La hoja de ruta está en los [milestones](../../milestones) y las decisiones técnicas en [DECISIONS.md](DECISIONS.md).
+**Demo:** https://desktop-4h20v7j.tail27c6a7.ts.net
+
+La demo corre en mi PC (D-030), así que si está apagado no responde. Para verlo en el tuyo basta un comando: ver [Cómo arrancarlo](#cómo-arrancarlo).
+
+![Mapa en vivo de Madrid con un tren seleccionado](docs/img/mapa.png)
 
 ## Qué hace
 - Un mapa en vivo con los trenes de Cercanías de cada núcleo, coloreados según su retraso y sobre el trazado de sus líneas.
@@ -10,10 +14,15 @@ Cercanías de Renfe en tiempo real y un histórico propio de puntualidad, hecho 
 - Estadísticas de puntualidad: ranking de líneas y estaciones, un mapa de calor por día de la semana y hora, y la evolución día a día, a partir de un histórico que la aplicación va guardando.
 - Las incidencias que Renfe tiene publicadas en cada momento.
 
+<p>
+  <img src="docs/img/estacion.png" alt="Panel de salidas de Madrid-Atocha Cercanías con un aviso de la C5" width="62%">
+  <img src="docs/img/mapa-movil.png" alt="Mapa de Rodalies de Catalunya en el móvil" width="30%">
+</p>
+
 ## Por qué lo hice
 - Quería trabajar con datos reales y vivos: leo el feed de Renfe cada 30 s, con unos 400 trenes circulando a la vez.
 - Renfe publica el estado actual, pero no un histórico. anden lo va registrando y agregando, así que acaba teniendo datos que no hay en ningún otro sitio.
-- Quería que funcionara con poca infraestructura: cargo solo la ventana de horarios que necesito y agrego el histórico para que quepa en una base de datos gratuita de 1 GB.
+- Quería que funcionara con poca infraestructura: cargo solo la ventana de horarios que necesito, agrego el histórico (unos 2,7 MB al día) y todo cabe en un PC normal, con unos 750 MB de RAM.
 
 ## Arquitectura
 
@@ -27,17 +36,19 @@ flowchart LR
     I["Importador de horarios<br/>(ventana de 3 días)"]
     P["Lector de tiempo real<br/>(cada 30 s)"]
     L["Estado en vivo<br/>+ SSE"]
-    H["Puntualidad<br/>(observaciones + agregados)"]
+    H["Puntualidad<br/>(observaciones + agregado nocturno)"]
     A["API REST"]
   end
   DB[("PostgreSQL")]
-  F["frontend · React + MapLibre"]
+  W["web · Caddy<br/>React + MapLibre + Recharts"]
+  U(("Navegador"))
   S --> I --> DB
   RT --> P --> L
-  P --> H --> DB
+  L --> H --> DB
   DB --> A
-  L -- "Server-Sent Events" --> F
-  A -- "JSON" --> F
+  L -- "Server-Sent Events" --> W
+  A -- "JSON" --> W
+  W -- "HTTPS (Tailscale Funnel)" --> U
 ```
 
 Lo explico con más detalle en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -52,7 +63,15 @@ Lo explico con más detalle en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Entrega | GitHub Actions · Docker · release-please · Dependabot · CodeQL · gitleaks |
 
 ## Cómo arrancarlo
-Necesitas Java 21, Node 22 o superior y Docker.
+Con Docker basta un comando. Lee el tiempo real de Renfe de verdad, y la web queda en `http://localhost:8090`:
+
+```bash
+docker compose up
+```
+
+Usa las imágenes publicadas desde `main`. Con `docker compose up --build` las construye desde tu copia del repo.
+
+Para desarrollar necesitas Java 21, Node 22 o superior y Docker:
 
 ```bash
 npm install   # instala el hook que valida los mensajes de commit
@@ -85,7 +104,13 @@ npm test
 ```
 
 ## Cómo lo despliego
-anden corre en mi PC con Docker, y lo publico con [Tailscale Funnel](https://tailscale.com/docs/features/tailscale-funnel), que también pone el HTTPS (D-030). Las imágenes las construye GitHub Actions con cada cambio en `main` y las sube a GHCR. Un contenedor del propio `compose` las baja cada 5 minutos (D-031).
+anden corre en mi PC con Docker, y lo publico con [Tailscale Funnel](https://tailscale.com/docs/features/tailscale-funnel), que también pone el HTTPS (D-030). GitHub no puede llegar a mi PC, así que el despliegue continuo funciona al revés (D-031):
+
+```mermaid
+flowchart LR
+  M["merge en main"] --> GA["GitHub Actions<br/>CI + imágenes"] --> R[("GHCR")]
+  R -- "cada 5 min" --> UP["updater<br/>(en mi PC)"] --> C["backend + web"]
+```
 
 ```bash
 cp infra/.env.example infra/.env   # y pon una contraseña
