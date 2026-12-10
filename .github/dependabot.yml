@@ -28,6 +28,20 @@ updates:
         patterns: ["react", "react-dom", "@types/react", "@types/react-dom", "react-router"]
       test:
         patterns: ["vitest", "@vitest/*", "@testing-library/*", "msw", "jsdom"]
+  - package-ecosystem: npm
+    directory: /e2e
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+  - package-ecosystem: docker
+    directory: /backend
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
   - package-ecosystem: maven
     directory: /backend
     schedule:
