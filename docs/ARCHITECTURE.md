@@ -20,14 +20,14 @@ anden/
 | `gtfs.statics` | Descarga el GTFS una vez al día (con petición condicional), lo lee en streaming quedándose solo con la ventana de ayer, hoy y mañana, y lo carga con `COPY` en staging y un cambio atómico. También importa el trazado de las líneas, ya simplificado (D-023) | — |
 | `gtfs.realtime` | Lee posiciones, retrasos y avisos cada 30 s, con `If-None-Match` y backoff por feed, y guarda una instantánea inmutable en memoria (D-015) | — |
 | `live` | Une cada instantánea con los horarios (línea, destino, parada, hora prevista y retraso) en un `LiveState` inmutable (D-016). Calcula el recorrido de un viaje y el panel de salidas, con el retraso aplicado a las paradas siguientes (D-017) | `gtfs.*` |
-| `punctuality` | Apunta una observación cada vez que un tren pasa por una parada, agrega por la noche y guarda el detalle 30 días | `gtfs.*` |
+| `punctuality` | Con cada `LiveState` apunta el retraso de cada tren en la parada en la que está, y se queda con la mejor observación (D-027). Agrega por la noche y guarda el detalle 30 días | `live` |
 | `alerts` | Incidencias vigentes por núcleo, parada o línea. Junta los avisos duplicados y les pone nombre de línea y de parada una vez por instantánea (D-018) | `gtfs.*` |
 | `api` | Controladores REST, flujo SSE (`/api/live/stream`) y OpenAPI | todos (solo lectura) |
 
 ## Flujo de datos
 1. **A las 05:00 (hora de Madrid)**, y al arrancar si faltan datos, importo los horarios de la ventana de fechas.
 2. **Cada 30 s** leo los 3 feeds (`RealtimeSnapshot`), los uno con los horarios (`LiveState`) y envío a cada cliente SSE los trenes de su núcleo.
-3. **Con cada instantánea** detecto las paradas por las que acaba de pasar cada tren y guardo su retraso (un upsert idempotente por fecha de servicio, viaje y parada).
+3. **Con cada instantánea** guardo el retraso de cada tren en la parada en la que está: un upsert por fecha de servicio, viaje y parada que solo cambia la fila si la nueva observación es mejor (ha salido > parado > llegando). Repetir una instantánea no cambia nada.
 4. **Cada noche** agrego el día anterior por línea, estación y hora en `punctuality_daily` y borro las particiones de detalle de hace más de 30 días.
 
 ## Decisiones que marcan el diseño
