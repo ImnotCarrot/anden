@@ -7,6 +7,7 @@ Es un monolito modular: un único servicio Spring Boot dividido en módulos con 
 anden/
 ├── backend/      Spring Boot 4 (Maven wrapper)
 ├── frontend/     React 19 + TypeScript + Vite
+├── e2e/          Playwright y los feeds grabados que sirve WireMock
 ├── infra/        docker-compose (desarrollo y producción), proxy inverso
 ├── docs/         este documento, fuentes de datos, diagramas
 └── .github/      CI, releases, plantillas, Dependabot

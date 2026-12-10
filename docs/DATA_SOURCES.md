@@ -42,6 +42,7 @@ Mi regla: antes de usar o volver a usar una fuente, le hago una petición real, 
   - Algunos avisos nombran rutas que no estaban en un GTFS de dos días antes (12 rutas de Rodalies, como `51T0191R2`). Con el GTFS del mismo día aparecen todas.
   - El `route_id` sigue el formato núcleo + `T` + 4 dígitos + nombre corto (`10T0017C5` → núcleo 10, línea C5). Lo cumplen las 281 rutas del GTFS del 2026-12-07.
   - A veces el texto lleva etiquetas (`#MadC5`), saltos de línea o tabuladores al final, y en Bilbao y San Sebastián viene en euskera y castellano separados por `//`, aunque el idioma declarado es `es`. Ningún aviso trae fecha de fin ni URL.
+- **Grabación para los E2E** (2026-12-10 a las 10:27, hora de Madrid): 384 posiciones, 388 `TripUpdate` y 73 avisos, en `e2e/wiremock/__files/`. Los 388 viajes están en el GTFS publicado el día 9, que ya cubre el 10. Desde esta lectura el ETag trae un sufijo (`"6b1a707c-7f37:dtagent…"`), que el lector reenvía tal cual. Para los tests recorté ese GTFS a los viajes del día 10 (15 calendarios, 4 978 viajes y 67 172 `stop_times`) con `e2e/scripts/build-gtfs-fixture.mjs` (D-025).
 - **Retrasos negativos**: el feed también da adelantos (`delay: -120` en un C3 en Madrid-Atocha, el 2026-12-07 a las 18:44). Los muestro tal cual, sin redondearlos a 0.
 
 ### Trazados (`shapes.txt`, GTFS del 2026-12-09)

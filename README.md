@@ -74,6 +74,16 @@ npm run dev
 npm test        # Vitest; también npm run lint, npm run format y npm run build
 ```
 
+Pruebas E2E con Playwright. El backend corre en Docker y lee una grabación del tiempo real servida por WireMock, así que no sale a la red:
+
+```bash
+docker compose -f infra/docker-compose.e2e.yml up -d --build --wait
+cd e2e
+npm install
+npx playwright install chromium
+npm test
+```
+
 ## Cómo trabajo en este repo
 - `main` siempre se puede desplegar: cada cambio entra por pull request y con el CI en verde.
 - Uso [Conventional Commits](https://www.conventionalcommits.org/) y los valido con commitlint.

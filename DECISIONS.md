@@ -293,3 +293,23 @@ Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
 - **Consecuencias:**
   - cada pantalla de estación abierta hace una petición cada 30 s; con los horarios en memoria y una consulta indexada (D-017), el backend lo aguanta de sobra;
   - en el móvil la tabla tiene cuatro columnas y los destinos largos se parten en dos líneas, pero cabe sin scroll horizontal.
+
+## D-025 · Pruebas E2E con Playwright
+- **Fecha:** 2026-12-10 · **Estado:** Aceptada
+- **Contexto:** el #9 pide levantar el backend con docker compose, leyendo de WireMock, y pasar Playwright en el CI. El mapa necesita WebGL y jsdom no lo tiene, así que hasta ahora `TrainMap` no tenía tests (D-022). El problema está en las fechas: una grabación del tiempo real solo casa con los horarios del día en que se hizo (los `trip_id` llevan el `service_id`, que vale para una sola fecha), y el backend importa la ventana de ayer, hoy y mañana según su reloj.
+- **Opciones:**
+  - Para las fechas: reescribir el calendario del GTFS para que valga todos los días, generar feeds sintéticos con la fecha del momento, o arrancar el reloj del backend en la hora de la grabación.
+  - Para servir la web: `vite preview` desde Playwright, con el mismo proxy que en desarrollo, o un contenedor con nginx.
+  - Navegadores: los tres de Playwright, o solo Chromium en escritorio y en móvil.
+- **Decisión:**
+  - Grabo una lectura real de los tres feeds y recorto el GTFS de ese día con `e2e/scripts/build-gtfs-fixture.mjs`, que copia las filas tal cual. WireMock los sirve en el entorno `infra/docker-compose.e2e.yml`, con las mismas cabeceras que Renfe.
+  - Añado `anden.start-time`: si se indica, el reloj del backend empieza en esa hora y avanza normal desde ahí. En el entorno E2E arranca justo después de la grabación, así que la ventana, los retrasos y las salidas son los de aquel momento. Reescribir el calendario dejaría las horas de paso desfasadas respecto al reloj, y unos feeds sintéticos ya no serían datos reales. Sin la propiedad, el reloj es el del sistema, como hasta ahora.
+  - El backend corre con su imagen Docker (`backend/Dockerfile`), la misma que usaré para desplegar (D-010). Así el E2E prueba también la imagen.
+  - La web la sirve `vite preview` con el build de producción. Cómo se servirá en producción lo decido con el despliegue, y no quiero adelantarlo aquí.
+  - Solo Chromium, en escritorio y en un móvil (Pixel 7). Lo que pruebo es la integración con el backend y el mapa, no diferencias entre motores.
+  - Nada sale a la red, igual que en el resto de tests: el estilo de OpenFreeMap se sustituye por un fondo vacío y cualquier otra petición externa se corta.
+  - Antes de empezar, Playwright espera a que el backend haya importado los horarios y los trenes ya tengan línea.
+- **Consecuencias:**
+  - el job `E2E` del CI construye la imagen, levanta el entorno y pasa los tests en escritorio y en móvil;
+  - el GTFS recortado ocupa 1,6 MB (un día completo, 4 978 viajes). Si cambio el formato de los datos, tengo que volver a grabar los feeds y regenerarlo con el script;
+  - los tests pueden comprobar datos concretos de la grabación (94 trenes en Madrid, el retraso de un tren), pero las salidas dependen del reloj, que sigue avanzando, así que en el panel solo compruebo que hay salidas.
