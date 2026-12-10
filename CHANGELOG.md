@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.0.1](https://github.com/ImnotCarrot/anden/compare/v1.0.0...v1.0.1) (2026-12-10)
+
+
+### Performance
+
+* **backend:** start the heap at 64 MB instead of a share of the RAM ([eb3ddc9](https://github.com/ImnotCarrot/anden/commit/eb3ddc95465c8007fa2042ab63dde9fd0540715d))
+* **backend:** trim the JVM's native memory and cap it at two cores ([0e05e5c](https://github.com/ImnotCarrot/anden/commit/0e05e5cd6129fc4994f06755b227851920cc80e7))
+* **frontend:** close the live stream while the page is hidden ([f344a9e](https://github.com/ImnotCarrot/anden/commit/f344a9e7c4eaf5719d6c3eac814fed84324a35e4))
+* **infra:** check the containers' health every minute once started ([5fc25a4](https://github.com/ImnotCarrot/anden/commit/5fc25a4f48e131c9763e12faccbbb04e23c0f491))
+
+
+### Refactoring
+
+* tidy up the code ([3277161](https://github.com/ImnotCarrot/anden/commit/3277161f7422556b706ef8168b306a7ba9851b4a))
+
+
+### Documentation
+
+* record how anden starts with the PC and what it uses ([1a62a1e](https://github.com/ImnotCarrot/anden/commit/1a62a1e2ae294609675d91e71d2617d1ae6db3e8))
+* record the architecture rules ([df87535](https://github.com/ImnotCarrot/anden/commit/df87535efde8f0c8f724d7198720d1e5e0ae632a))
+
 ## [1.0.0](https://github.com/ImnotCarrot/anden/compare/v0.2.0...v1.0.0) (2026-12-10)
 
 
