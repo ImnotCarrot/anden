@@ -1,0 +1,62 @@
+{
+  "mappings": [
+    {
+      "name": "Vehicle positions, recorded 2026-12-10 09:27 UTC",
+      "request": { "method": "GET", "url": "/vehicle_positions.pb" },
+      "response": {
+        "status": 200,
+        "bodyFileName": "vehicle_positions.pb",
+        "headers": {
+          "Content-Type": "application/octet-stream",
+          "ETag": "\"6b1a707c-7f37:dtagent10351261123132658mLWD\"",
+          "Last-Modified": "Thu, 10 Dec 2026 09:27:23 GMT",
+          "Cache-Control": "max-age=30"
+        }
+      }
+    },
+    {
+      "name": "Trip updates, recorded 2026-12-10 09:27 UTC",
+      "request": { "method": "GET", "url": "/trip_updates.pb" },
+      "response": {
+        "status": 200,
+        "bodyFileName": "trip_updates.pb",
+        "headers": {
+          "Content-Type": "application/octet-stream",
+          "ETag": "\"6b1a707b-69de:dtagent10351261123132658mLWD\"",
+          "Last-Modified": "Thu, 10 Dec 2026 09:27:22 GMT",
+          "Cache-Control": "max-age=30"
+        }
+      }
+    },
+    {
+      "name": "Alerts, recorded 2026-12-10 09:27 UTC",
+      "request": { "method": "GET", "url": "/alerts.pb" },
+      "response": {
+        "status": 200,
+        "bodyFileName": "alerts.pb",
+        "headers": {
+          "Content-Type": "application/octet-stream",
+          "ETag": "\"6b1a707f-8bd9:dtagent10351261123132658mLWD\"",
+          "Last-Modified": "Thu, 10 Dec 2026 09:27:26 GMT",
+          "Cache-Control": "max-age=30"
+        }
+      }
+    },
+    {
+      "name": "GTFS of 2026-12-09, cut to the trips of 2026-12-10 (scripts/build-gtfs-fixture.mjs)",
+      "request": {
+        "method": "GET",
+        "url": "/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip"
+      },
+      "response": {
+        "status": 200,
+        "bodyFileName": "fomento_transit.zip",
+        "headers": {
+          "Content-Type": "application/zip",
+          "ETag": "\"6b192730-f37cca\"",
+          "Last-Modified": "Wed, 09 Dec 2026 10:02:24 GMT"
+        }
+      }
+    }
+  ]
+}

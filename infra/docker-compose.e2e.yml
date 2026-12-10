@@ -1,0 +1,53 @@
+# End-to-end environment: the backend reads recorded Renfe feeds from WireMock, never the network.
+# Usage: docker compose -f infra/docker-compose.e2e.yml up -d --build --wait
+# Then: cd e2e && npm test
+name: anden-e2e
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: anden
+      POSTGRES_USER: anden
+      POSTGRES_PASSWORD: anden
+      TZ: Europe/Madrid
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U anden -d anden"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  renfe:
+    image: wiremock/wiremock:3.13.2
+    command: ["--disable-banner"]
+    volumes:
+      - ../e2e/wiremock:/home/wiremock:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/__admin/health || exit 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    build: ../backend
+    depends_on:
+      db:
+        condition: service_healthy
+      renfe:
+        condition: service_healthy
+    environment:
+      ANDEN_DB_URL: jdbc:postgresql://db:5432/anden
+      ANDEN_DB_USER: anden
+      ANDEN_DB_PASSWORD: anden
+      # The feeds were recorded at 09:27:26 UTC: the clock starts just after,
+      # so the schedule window, the delays and the departures match that moment.
+      ANDEN_START_TIME: "2026-12-10T09:28:00Z"
+      ANDEN_GTFS_URL: http://renfe:8080/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip
+      ANDEN_GTFS_CRON: "-"
+      ANDEN_REALTIME_BASE_URL: http://renfe:8080/
+      # WireMock always serves the same recording: keep the health UP for a long run.
+      ANDEN_REALTIME_STALE_AFTER: 1h
+    ports:
+      - "8080:8080"
