@@ -43,6 +43,12 @@ Mi regla: antes de usar o volver a usar una fuente, le hago una petición real, 
   - El `route_id` sigue el formato núcleo + `T` + 4 dígitos + nombre corto (`10T0017C5` → núcleo 10, línea C5). Lo cumplen las 281 rutas del GTFS del 2026-12-07.
   - A veces el texto lleva etiquetas (`#MadC5`), saltos de línea o tabuladores al final, y en Bilbao y San Sebastián viene en euskera y castellano separados por `//`, aunque el idioma declarado es `es`. Ningún aviso trae fecha de fin ni URL.
 - **Grabación para los E2E** (2026-12-10 a las 10:27, hora de Madrid): 384 posiciones, 388 `TripUpdate` y 73 avisos, en `e2e/wiremock/__files/`. Los 388 viajes están en el GTFS publicado el día 9, que ya cubre el 10. Desde esta lectura el ETag trae un sufijo (`"6b1a707c-7f37:dtagent…"`), que el lector reenvía tal cual. Para los tests recorté ese GTFS a los viajes del día 10 (15 calendarios, 4 978 viajes y 67 172 `stop_times`) con `e2e/scripts/build-gtfs-fixture.mjs` (D-025).
+- **Serie de 10 minutos** (2026-12-10, de 11:33 a 11:42 en hora de Madrid, una lectura de cada feed cada 30 s; 418 trenes y 7 562 posiciones):
+  - **`IN_TRANSIT_TO` quiere decir «ha salido de»**, no «de camino a», como dice la especificación. En cada parada el ciclo es `INCOMING_AT X → STOPPED_AT X → IN_TRANSIT_TO X`, y después llega `INCOMING_AT` o `STOPPED_AT` de la siguiente. Conté 275 cambios de `STOPPED_AT X` a `IN_TRANSIT_TO X` y solo 1 al revés, y 254 de `IN_TRANSIT_TO X` a la parada siguiente. anden lo lee como `departed` (D-026).
+  - La posición se renueva en cada lectura: ninguna se repite entre dos lecturas seguidas. Entre una lectura y la siguiente el tren se queda en la misma parada (6 754 veces) o avanza una (364). Saltarse dos paradas o más pasa muy poco (10 veces), y hay retrocesos de una parada (8), que parecen ruido del GPS.
+  - De las 190 paradas intermedias por las que vi pasar un tren, en 169 (89 %) lo vi al menos una vez como `STOPPED_AT`.
+  - La `stopTimeUpdate` del `TripUpdate` no es la de la parada de la posición, sino la siguiente (solo coinciden 131 de 7 562). Su retraso es siempre igual al `delay` del viaje y va en minutos enteros.
+  - Mientras un tren está parado, su retraso crece un minuto por minuto. Un C5 que no se movió de `INCOMING_AT Humanes` pasó de 86 a 95 minutos en esos 10 minutos.
 - **Retrasos negativos**: el feed también da adelantos (`delay: -120` en un C3 en Madrid-Atocha, el 2026-12-07 a las 18:44). Los muestro tal cual, sin redondearlos a 0.
 
 ### Trazados (`shapes.txt`, GTFS del 2026-12-09)
