@@ -295,7 +295,7 @@ Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
   - en el móvil la tabla tiene cuatro columnas y los destinos largos se parten en dos líneas, pero cabe sin scroll horizontal.
 
 ## D-025 · Pruebas E2E con Playwright
-- **Fecha:** 2026-12-10 · **Estado:** Aceptada
+- **Fecha:** 2026-12-10 · **Estado:** Aceptada (cómo se sirve la web lo sustituye D-031)
 - **Contexto:** el #9 pide levantar el backend con docker compose, leyendo de WireMock, y pasar Playwright en el CI. El mapa necesita WebGL y jsdom no lo tiene, así que hasta ahora `TrainMap` no tenía tests (D-022). El problema está en las fechas: una grabación del tiempo real solo casa con los horarios del día en que se hizo (los `trip_id` llevan el `service_id`, que vale para una sola fecha), y el backend importa la ventana de ayer, hoy y mañana según su reloj.
 - **Opciones:**
   - Para las fechas: reescribir el calendario del GTFS para que valga todos los días, generar feeds sintéticos con la fecha del momento, o arrancar el reloj del backend en la hora de la grabación.
@@ -421,3 +421,34 @@ Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
   - la imagen del backend sigue siendo la de D-025, así que si algún día paso a un VPS, el cambio es el sitio, no la aplicación;
   - Funnel solo abre el puerto 443 de un servicio local, y el resto del PC no queda expuesto;
   - el plan gratuito de Tailscale es para uso no comercial, y anden lo es.
+
+## D-031 · Imágenes, despliegue continuo y CodeQL
+- **Fecha:** 2026-12-10 · **Estado:** Aceptada · **Sustituye a:** cómo se sirve la web en D-025
+- **Contexto:** el #13 pide imágenes en GHCR, un `compose` de producción, despliegue continuo desde GitHub Actions, HTTPS y CodeQL. Con D-030 anden corre en mi PC, al que GitHub no puede llegar, y el HTTPS ya lo pone Tailscale Funnel. En D-025 dejé pendiente cómo servir la web en producción.
+- **Opciones:**
+  - Para servir la web: nginx, Caddy, o que el backend sirva los ficheros estáticos.
+  - Para desplegar: un *runner* de GitHub en mi PC, que GitHub empuje por SSH, o que el PC consulte cada poco si hay imágenes nuevas.
+- **Decisión:**
+  - Una imagen `anden-web`, con el build de Vite servido por Caddy 2.11:
+    - Caddy también reenvía `/api` al backend, así que el navegador ve un solo origen, como en desarrollo (D-021);
+    - de Actuator solo deja pasar `/actuator/health`, y el resto (métricas) devuelve 404;
+    - comprime todo menos el flujo SSE, que tiene que salir según se escribe (con gzip, `/api/live` baja de 206 KB a 13 KB);
+    - los ficheros de `/assets` (con hash en el nombre) se cachean un año, y el resto se revalida siempre;
+    - Caddy corre como `nobody`.
+  - Elegí Caddy y no nginx porque con Caddy el SSE pasa sin configurar nada, y con nginx habría que acordarse de quitar el *buffering*. Que el backend sirviera la web mezclaría el build del frontend con el de Maven.
+  - El workflow `Images` construye las dos imágenes con cada cambio en `main` y las publica en GHCR con las etiquetas `main` y `sha-…`. Una release añade también su versión y `latest`.
+  - `infra/docker-compose.prod.yml` levanta todo con `restart: unless-stopped`:
+    - la base de datos va en un volumen y no publica su puerto;
+    - el backend, con 512 MB de heap como en D-010;
+    - la web escucha solo en `127.0.0.1:8088`, y desde ahí la publica Funnel;
+    - la contraseña de la BD va en `infra/.env`, que git ignora.
+  - El despliegue continuo funciona al revés: un contenedor `updater` (`docker:29-cli`) baja cada 5 minutos las imágenes de `main` y, si han cambiado, recrea el backend y la web. Así:
+    - un *runner* propio en un repo público podría acabar ejecutando código de un PR ajeno en mi PC, y lo descarté;
+    - empujar por SSH obligaría a abrir el PC a internet;
+    - el `updater` necesita el socket de Docker, pero solo ejecuta su propio script, y al limpiar imágenes solo borra las de anden.
+  - Los E2E usan ya la imagen de la web en lugar de `vite preview`. El navegador y el `global-setup` entran por Caddy, igual que en producción, y así compruebo también que el SSE atraviesa el proxy.
+  - El workflow `CodeQL` analiza Java (sin compilar, `build-mode: none`), TypeScript y los workflows, en cada PR, en `main` y una vez a la semana.
+- **Consecuencias:**
+  - un cambio integrado en `main` llega a la web en unos 10 minutos: lo que tardan las imágenes más la siguiente vuelta del `updater`;
+  - si una imagen rota pasara el CI, el `updater` la desplegaría. Para volver atrás basta con fijar en el `compose` una etiqueta `sha-…` anterior;
+  - Dependabot también vigila el `Dockerfile` de la web.

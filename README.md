@@ -84,6 +84,15 @@ npx playwright install chromium
 npm test
 ```
 
+## Cómo lo despliego
+anden corre en mi PC con Docker, y lo publico con [Tailscale Funnel](https://tailscale.com/docs/features/tailscale-funnel), que también pone el HTTPS (D-030). Las imágenes las construye GitHub Actions con cada cambio en `main` y las sube a GHCR. Un contenedor del propio `compose` las baja cada 5 minutos (D-031).
+
+```bash
+cp infra/.env.example infra/.env   # y pon una contraseña
+docker compose -f infra/docker-compose.prod.yml up -d
+tailscale funnel --bg 8088
+```
+
 ## Cómo trabajo en este repo
 - `main` siempre se puede desplegar: cada cambio entra por pull request y con el CI en verde.
 - Uso [Conventional Commits](https://www.conventionalcommits.org/) y los valido con commitlint.
