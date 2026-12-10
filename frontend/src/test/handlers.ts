@@ -7,6 +7,7 @@ import {
   departures,
   live,
   nucleos,
+  punctuality,
   shapes,
   stops,
   train,
@@ -28,6 +29,7 @@ export const handlers = [
         ),
   ),
   http.get('/api/alerts', () => HttpResponse.json(alerts([alert()]))),
+  http.get('/api/punctuality', () => HttpResponse.json(punctuality())),
   sse('/api/live/stream', ({ client, request }) => {
     const nucleo = new URL(request.url).searchParams.get('nucleo') ?? '10'
     client.send({

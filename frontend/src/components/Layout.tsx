@@ -22,6 +22,9 @@ export function Layout() {
           <NavLink to="/incidencias" className={linkClass}>
             Incidencias
           </NavLink>
+          <NavLink to="/puntualidad" className={linkClass}>
+            Puntualidad
+          </NavLink>
           <NavLink to="/acerca" className={linkClass}>
             Acerca de
           </NavLink>

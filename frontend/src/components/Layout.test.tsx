@@ -31,6 +31,7 @@ describe('Layout', () => {
       ['Mapa', '/'],
       ['Estaciones', '/estaciones'],
       ['Incidencias', '/incidencias'],
+      ['Puntualidad', '/puntualidad'],
       ['Acerca de', '/acerca'],
     ]) {
       expect(within(nav).getByRole('link', { name })).toHaveAttribute(
