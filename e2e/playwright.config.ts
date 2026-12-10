@@ -1,8 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// The backend runs in Docker (infra/docker-compose.e2e.yml) and replays the
-// Renfe feeds recorded on 2026-12-10 at 10:27 (Madrid). Playwright serves the
-// built frontend with `vite preview`, which proxies /api to :8080 like `npm run dev`.
+// Everything runs in Docker (infra/docker-compose.e2e.yml): the backend replays
+// the Renfe feeds recorded on 2026-12-10 at 10:27 (Madrid), and the web is the
+// production image (Caddy), which serves the build and forwards /api (D-031).
 const CI = !!process.env.CI
 
 export default defineConfig({
@@ -13,7 +13,7 @@ export default defineConfig({
   retries: CI ? 1 : 0,
   reporter: CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: 'http://localhost:8088',
     locale: 'es-ES',
     timezoneId: 'Europe/Madrid',
     trace: 'retain-on-failure',
@@ -22,11 +22,4 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
-  webServer: {
-    command:
-      'npm --prefix ../frontend run build && npm --prefix ../frontend run preview -- --port 4173 --strictPort',
-    url: 'http://localhost:4173',
-    reuseExistingServer: !CI,
-    timeout: 180_000,
-  },
 })

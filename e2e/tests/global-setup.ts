@@ -1,6 +1,7 @@
 // The backend imports the schedule in the background and reads the feeds every
 // 30 s: wait until the live trains carry their line, or every test would race it.
-const BACKEND = process.env.BACKEND_URL ?? 'http://localhost:8080'
+// It asks through the web, as the browser does.
+const BACKEND = process.env.BASE_URL ?? 'http://localhost:8088'
 const TIMEOUT_MS = 180_000
 
 export default async function waitForBackend() {

@@ -1,6 +1,6 @@
 # End-to-end environment: the backend reads recorded Renfe feeds from WireMock, never the network.
 # Usage: docker compose -f infra/docker-compose.e2e.yml up -d --build --wait
-# Then: cd e2e && npm test
+# Then: cd e2e && npm test (the web is on http://localhost:8088, served by the production image)
 name: anden-e2e
 
 services:
@@ -49,5 +49,11 @@ services:
       ANDEN_REALTIME_BASE_URL: http://renfe:8080/
       # WireMock always serves the same recording: keep the health UP for a long run.
       ANDEN_REALTIME_STALE_AFTER: 1h
+
+  web:
+    build: ../frontend
+    depends_on:
+      backend:
+        condition: service_healthy
     ports:
-      - "8080:8080"
+      - "8088:8080"
