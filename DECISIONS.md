@@ -472,3 +472,17 @@ Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
   - la fuente añade unos 48 KB (woff2, solo el alfabeto latino) a la primera visita;
   - el deslizamiento son 90 fotogramas cada 30 s que regeneran el GeoJSON de los trenes; con 130 trenes en Rodalies no se nota;
   - el mapa de verdad no se puede probar con jsdom (D-022): el movimiento tiene tests unitarios, y el pictograma y el encuadre los prueban los E2E y una revisión a ojo.
+
+## D-033 · Límites entre módulos con ArchUnit
+- **Fecha:** 2026-12-10 · **Estado:** Aceptada
+- **Contexto:** desde el principio `docs/ARCHITECTURE.md` decía que los límites entre módulos los comprobaba ArchUnit, pero nunca lo añadí. La tabla de dependencias solo se cumplía porque tenía cuidado.
+- **Opciones:** ArchUnit, Spring Modulith (que exige su propia estructura de paquetes y eventos), o quitar la promesa de la documentación.
+- **Decisión:** ArchUnit 1.5.1, solo en los tests. `ArchitectureTest` comprueba tres reglas sobre las clases compiladas:
+  - cada módulo solo usa los que dice la tabla de `docs/ARCHITECTURE.md`, y a `api` no lo usa nadie;
+  - no hay ciclos entre módulos;
+  - los tipos de protobuf no salen de `gtfs.realtime` (D-015).
+  `config` y la clase de arranque los usan todos, así que quedan fuera.
+- **Consecuencias:**
+  - al escribir las reglas vi que `punctuality` también usa `gtfs.realtime`: lee el estado del tren, que llega dentro de `LiveTrain`. No es un error, así que lo he puesto en la tabla;
+  - lo probé metiendo a propósito una dependencia prohibida y un tipo de protobuf fuera de su módulo, y fallaron las tres reglas;
+  - si un cambio necesita una dependencia nueva entre módulos, tendré que tocar a la vez la regla y la tabla.
