@@ -1,6 +1,9 @@
 package dev.anden.config;
 
 import java.time.Clock;
+import java.time.Duration;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,8 +17,18 @@ import org.springframework.context.annotation.Configuration;
 @EnableConfigurationProperties(AndenProperties.class)
 class TimeConfig {
 
+  private static final Logger log = LoggerFactory.getLogger(TimeConfig.class);
+
   @Bean
   Clock clock(AndenProperties properties) {
-    return Clock.system(properties.zoneId());
+    return clock(properties, Clock.system(properties.zoneId()));
+  }
+
+  static Clock clock(AndenProperties properties, Clock system) {
+    if (properties.startTime() == null) {
+      return system;
+    }
+    log.warn("Clock starts at {} instead of the current time", properties.startTime());
+    return Clock.offset(system, Duration.between(system.instant(), properties.startTime()));
   }
 }
