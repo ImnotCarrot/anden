@@ -7,7 +7,7 @@ import java.time.Instant;
 /**
  * Where a train is, in the trip view.
  *
- * @param status "stopped" at {@code stopId}, "incoming" to it or "in_transit" to it
+ * @param status "incoming" to {@code stopId}, "stopped" at it or "departed" from it
  * @param positionAt when the position was measured
  */
 record VehicleResponse(
@@ -32,12 +32,12 @@ record VehicleResponse(
             v.timestamp());
   }
 
-  /** GTFS-RT statuses as readable values (D-014). */
+  /** Statuses as readable values (D-014). */
   static String status(VehicleStatus status) {
     return switch (status) {
       case STOPPED_AT -> "stopped";
       case INCOMING_AT -> "incoming";
-      case IN_TRANSIT_TO -> "in_transit";
+      case DEPARTED_FROM -> "departed";
     };
   }
 }

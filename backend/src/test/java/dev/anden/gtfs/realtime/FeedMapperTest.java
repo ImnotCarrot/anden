@@ -7,6 +7,7 @@ import com.google.transit.realtime.GtfsRealtime.FeedHeader;
 import com.google.transit.realtime.GtfsRealtime.FeedMessage;
 import com.google.transit.realtime.GtfsRealtime.Position;
 import com.google.transit.realtime.GtfsRealtime.TripDescriptor;
+import com.google.transit.realtime.GtfsRealtime.VehiclePosition.VehicleStopStatus;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -121,11 +122,36 @@ class FeedMapperTest {
         .singleElement()
         .satisfies(v -> {
           assertThat(v.tripId()).isEqualTo("T2");
-          assertThat(v.status()).isEqualTo(VehiclePosition.VehicleStatus.IN_TRANSIT_TO);
+          assertThat(v.status()).isEqualTo(VehiclePosition.VehicleStatus.INCOMING_AT);
           assertThat(v.stopId()).isNull();
           assertThat(v.timestamp()).isNull();
         });
     assertThat(FeedMapper.feedTimestamp(message)).isNull();
+  }
+
+  @Test
+  void readsRenfesInTransitToAsDepartedFrom() {
+    // Renfe sends STOPPED_AT X, then IN_TRANSIT_TO X once the train has left X.
+    FeedMessage message =
+        FeedMessage.newBuilder()
+            .setHeader(FeedHeader.newBuilder().setGtfsRealtimeVersion("2.0"))
+            .addEntity(entity("a", VehicleStopStatus.INCOMING_AT))
+            .addEntity(entity("b", VehicleStopStatus.STOPPED_AT))
+            .addEntity(entity("c", VehicleStopStatus.IN_TRANSIT_TO))
+            .build();
+
+    assertThat(FeedMapper.vehicles(message))
+        .extracting(VehiclePosition::status)
+        .containsExactly(
+            VehiclePosition.VehicleStatus.INCOMING_AT,
+            VehiclePosition.VehicleStatus.STOPPED_AT,
+            VehiclePosition.VehicleStatus.DEPARTED_FROM);
+  }
+
+  private static FeedEntity.Builder entity(String tripId, VehicleStopStatus status) {
+    return FeedEntity.newBuilder()
+        .setId(tripId)
+        .setVehicle(vehicle(tripId).setStopId("18000").setCurrentStatus(status));
   }
 
   private static com.google.transit.realtime.GtfsRealtime.VehiclePosition.Builder vehicle(

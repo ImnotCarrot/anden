@@ -4,6 +4,7 @@ import dev.anden.gtfs.realtime.RealtimeFeeds;
 import dev.anden.gtfs.realtime.RealtimeSnapshot;
 import dev.anden.gtfs.realtime.TripUpdate;
 import dev.anden.gtfs.realtime.VehiclePosition;
+import dev.anden.gtfs.realtime.VehiclePosition.VehicleStatus;
 import dev.anden.gtfs.statics.ScheduleCatalog;
 import dev.anden.gtfs.statics.ScheduleCatalog.ScheduledDeparture;
 import dev.anden.gtfs.statics.ScheduleCatalog.ScheduledStop;
@@ -135,16 +136,16 @@ public class TripService {
   }
 
   /**
-   * Sequence of the first stop not yet left, from the vehicle position or else from the stop the
+   * Stops with a lower sequence have been left: from the vehicle position or else from the stop the
    * trip update predicts; 0 if neither is known.
    */
   private static int currentSequence(
       List<ScheduledStop> stops, VehiclePosition vehicle, TripUpdate update) {
     if (vehicle != null && vehicle.stopId() != null) {
       int sequence = sequenceOf(stops, vehicle.stopId());
-      // Stopped at it, incoming or in transit to it: either way the train has not left it.
       if (sequence > 0) {
-        return sequence;
+        // Incoming or stopped: the train has not left it yet.
+        return vehicle.status() == VehicleStatus.DEPARTED_FROM ? sequence + 1 : sequence;
       }
     }
     if (update != null) {

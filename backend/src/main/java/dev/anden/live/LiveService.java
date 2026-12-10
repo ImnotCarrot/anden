@@ -85,7 +85,7 @@ public class LiveService {
     Instant scheduled = null;
     if (context != null) {
       scheduled =
-          v.status() == VehicleStatus.STOPPED_AT && context.departureAt() != null
+          v.status() != VehicleStatus.INCOMING_AT && context.departureAt() != null
               ? context.departureAt()
               : context.arrivalAt();
     }

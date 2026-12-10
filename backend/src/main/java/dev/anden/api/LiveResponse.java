@@ -24,7 +24,7 @@ record LiveResponse(
   }
 
   /**
-   * @param status "stopped" at {@code stop}, "incoming" to it or "in_transit" to it
+   * @param status "incoming" to {@code stop}, "stopped" at it or "departed" from it
    * @param scheduledAt scheduled arrival at {@code stop} (departure when stopped there)
    * @param delay seconds, as reported by Renfe; null if unknown
    * @param expectedAt scheduledAt plus delay

@@ -110,6 +110,22 @@ class TripServiceTest {
   }
 
   @Test
+  void aStopTheTrainHasLeftIsPassed() {
+    given(catalog.trip(TRIP, DAY)).willReturn(Optional.of(c2()));
+    var departed =
+        new VehiclePosition(
+            TRIP, "84929", "C2-84929", 37.67, -1.69, VehicleStatus.DEPARTED_FROM, "06006", NOW);
+    realtime(List.of(departed), delayed(TRIP, 420));
+
+    TripView trip = service.trip(TRIP).orElseThrow();
+
+    assertThat(trip.stops())
+        .extracting(TripView.Stop::stopId, TripView.Stop::passed, TripView.Stop::delaySeconds)
+        .containsExactly(
+            tuple("06005", true, null), tuple("06006", true, null), tuple("06007", false, 420));
+  }
+
+  @Test
   void usesTheTripUpdateWhenTheTrainHasNoPosition() {
     given(catalog.trip(TRIP, DAY)).willReturn(Optional.of(c2()));
     realtime(List.of(), delayed(TRIP, 60));

@@ -48,13 +48,28 @@ final class FeedMapper {
               vp.hasVehicle() ? text(vp.getVehicle().getLabel()) : null,
               vp.getPosition().getLatitude(),
               vp.getPosition().getLongitude(),
-              vp.hasCurrentStatus()
-                  ? VehiclePosition.VehicleStatus.valueOf(vp.getCurrentStatus().name())
-                  : VehiclePosition.VehicleStatus.IN_TRANSIT_TO,
+              status(vp),
               text(vp.getStopId()),
               vp.hasTimestamp() ? epoch(vp.getTimestamp()) : null));
     }
     return vehicles;
+  }
+
+  /**
+   * Renfe does not use {@code IN_TRANSIT_TO} as the spec says ("on the way to the stop"): it sends
+   * it with the stop the train has just left, after {@code STOPPED_AT} the same stop (see
+   * docs/DATA_SOURCES.md). Without a status the train is taken as not having reached the stop.
+   */
+  private static VehiclePosition.VehicleStatus status(
+      com.google.transit.realtime.GtfsRealtime.VehiclePosition vp) {
+    if (!vp.hasCurrentStatus()) {
+      return VehiclePosition.VehicleStatus.INCOMING_AT;
+    }
+    return switch (vp.getCurrentStatus()) {
+      case INCOMING_AT -> VehiclePosition.VehicleStatus.INCOMING_AT;
+      case STOPPED_AT -> VehiclePosition.VehicleStatus.STOPPED_AT;
+      case IN_TRANSIT_TO -> VehiclePosition.VehicleStatus.DEPARTED_FROM;
+    };
   }
 
   static Map<String, TripUpdate> tripUpdates(FeedMessage message) {
