@@ -7,7 +7,7 @@ import { LineBadge } from './LineBadge'
 const STATUS: Record<TrainStatus, string> = {
   stopped: 'Parado en',
   incoming: 'Llegando a',
-  in_transit: 'De camino a',
+  departed: 'Ha salido de',
 }
 
 interface Props {

@@ -15,6 +15,19 @@ describe('TrainPanel', () => {
     ).toHaveAttribute('href', '/estaciones/18000')
   })
 
+  it('says when the train has left the stop', () => {
+    render(
+      <TrainPanel train={train({ status: 'departed' })} onClose={() => {}} />,
+      {
+        wrapper: MemoryRouter,
+      },
+    )
+
+    expect(screen.getByRole('complementary')).toHaveTextContent(
+      'Ha salido deMadrid-Atocha Cercanías',
+    )
+  })
+
   it('shows a canceled train without times', () => {
     render(
       <TrainPanel train={train({ canceled: true })} onClose={() => {}} />,

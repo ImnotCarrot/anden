@@ -7,7 +7,8 @@ export interface LiveResponse {
   trains: Train[]
 }
 
-export type TrainStatus = 'stopped' | 'incoming' | 'in_transit'
+/** Renfe's cycle at every stop: incoming, stopped, departed. */
+export type TrainStatus = 'incoming' | 'stopped' | 'departed'
 
 export interface Train {
   tripId: string
