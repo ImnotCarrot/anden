@@ -1,5 +1,56 @@
 # Changelog
 
+## [1.0.0](https://github.com/ImnotCarrot/anden/compare/v0.2.0...v1.0.0) (2026-12-10)
+
+
+### Features
+
+* **api:** serve line shapes as GeoJSON ([6d18f83](https://github.com/ImnotCarrot/anden/commit/6d18f835341b8d8916d64624d5a5e673d115278f))
+* **api:** serve the punctuality of a núcleo over a range of days ([066dcb7](https://github.com/ImnotCarrot/anden/commit/066dcb788fd13fdd3f51f72cef2f1e1fa864ce63))
+* **backend:** optionally start the clock at a given time ([cf171df](https://github.com/ImnotCarrot/anden/commit/cf171df297bf16ecaa23db9f54f946768744da35))
+* **frontend:** add the punctuality page ([2c815eb](https://github.com/ImnotCarrot/anden/commit/2c815eb49e95cd25bad7bd117bc62bd7fdb74f36)), closes [#18](https://github.com/ImnotCarrot/anden/issues/18)
+* **frontend:** add the React app shell with routing and the API client ([b242cb7](https://github.com/ImnotCarrot/anden/commit/b242cb733a439038959c249afdce3c755c7a9312))
+* **frontend:** add the station board and the alerts page ([384eb4c](https://github.com/ImnotCarrot/anden/commit/384eb4ca16909ac8fd798be16493204f4a75866f))
+* **frontend:** draw the line tracks under the trains ([371058d](https://github.com/ImnotCarrot/anden/commit/371058dbc7e18f62034623766e4452bd810634e9))
+* **frontend:** serve the web from a Caddy image ([4395ccb](https://github.com/ImnotCarrot/anden/commit/4395ccbc2109b4e7027f06bc6813f05377312d33))
+* **frontend:** show the live trains of a núcleo on a map ([e294bd8](https://github.com/ImnotCarrot/anden/commit/e294bd88c9444fd6672af31d48bcddbbe3bdee18))
+* **gtfs:** import the shapes of the window's trips, thinned to 10 m ([68c5ea7](https://github.com/ImnotCarrot/anden/commit/68c5ea7a4ca8f5e0dd2d549c68544daa270d859e))
+* **infra:** add the production compose with its own updater ([9d4fdbe](https://github.com/ImnotCarrot/anden/commit/9d4fdbe4a82c8869ab9f0a1649105a62e210f017)), closes [#13](https://github.com/ImnotCarrot/anden/issues/13)
+* **infra:** run everything with a single docker compose up ([6d80b2c](https://github.com/ImnotCarrot/anden/commit/6d80b2cedd78a0fbee8ffec5bf63037f29e2bc25))
+* **live:** give live trains their service date and stop sequence ([c59b7b2](https://github.com/ImnotCarrot/anden/commit/c59b7b211852ec431b8e60c96bd5395edb6aa8e9))
+* **punctuality:** aggregate each day and drop old detail ([9454270](https://github.com/ImnotCarrot/anden/commit/9454270a13cee093441ef8f5bc8a444010bbabe2)), closes [#11](https://github.com/ImnotCarrot/anden/issues/11)
+* **punctuality:** read the aggregates of a range of days ([9c87c39](https://github.com/ImnotCarrot/anden/commit/9c87c39b2b8d20e2b52b4dd5bbaf25e8504f7833))
+* **punctuality:** record the delay of every train at every stop ([21d5426](https://github.com/ImnotCarrot/anden/commit/21d5426370639949726b647afd8de5fb7234a711)), closes [#10](https://github.com/ImnotCarrot/anden/issues/10)
+* **web:** give every page a new look ([b2347e2](https://github.com/ImnotCarrot/anden/commit/b2347e210e8d4a08f2b9cc09a4ff1d107676c41d))
+* **web:** glide the trains to their new position ([9f766bc](https://github.com/ImnotCarrot/anden/commit/9f766bc1641a8ae4811337a0788882492992de1b))
+* **web:** redesign the live map and keep its zoom ([12be4d4](https://github.com/ImnotCarrot/anden/commit/12be4d47a29b677be0c3915ed0ec309e92832ba6)), closes [#51](https://github.com/ImnotCarrot/anden/issues/51)
+
+
+### Bug Fixes
+
+* **frontend:** say the train has left the stop ([518fad6](https://github.com/ImnotCarrot/anden/commit/518fad68c0f093ed4739b664bf7fcd0c6d393244))
+* **realtime:** read Renfe's IN_TRANSIT_TO as departed from the stop ([fe66db9](https://github.com/ImnotCarrot/anden/commit/fe66db9f02b22fefe2dab35d0f0b6e946cf28a5a)), closes [#42](https://github.com/ImnotCarrot/anden/issues/42)
+
+
+### Documentation
+
+* deploy on my PC behind Tailscale Funnel ([7e3c60c](https://github.com/ImnotCarrot/anden/commit/7e3c60ceb21ba1799d9812615a40a991c9b57367)), closes [#12](https://github.com/ImnotCarrot/anden/issues/12)
+* finish the README with the demo and screenshots ([9c0b2e9](https://github.com/ImnotCarrot/anden/commit/9c0b2e9b075135672c45dcd4fe31c9f62ace745a)), closes [#19](https://github.com/ImnotCarrot/anden/issues/19)
+* record how anden is built and deployed ([7b021d0](https://github.com/ImnotCarrot/anden/commit/7b021d0267652aa8e41e855a89a3038e679045cd))
+* record how line shapes are imported and served ([ec2b8af](https://github.com/ImnotCarrot/anden/commit/ec2b8af358f3adf10356b2b7920751f558fdbc66))
+* record how punctuality is aggregated ([9362cef](https://github.com/ImnotCarrot/anden/commit/9362cef5fc4c69a9a4af8457202f913371a59e7c))
+* record how punctuality is served and shown ([1d24dae](https://github.com/ImnotCarrot/anden/commit/1d24dae9d1b2a0cc53126acdaa26d9192ed733bf))
+* record how punctuality observations are kept ([2a16ee1](https://github.com/ImnotCarrot/anden/commit/2a16ee1397e1b7dc30a66aaab9f2aee78392ff6d))
+* record how the E2E tests replay the feeds ([bcfc3fe](https://github.com/ImnotCarrot/anden/commit/bcfc3fe68e921e4168bc4ed79961d4fd777edf7a))
+* record how the station board and alerts are shown ([b49b396](https://github.com/ImnotCarrot/anden/commit/b49b396156d60a00a57527f9d483a715c9f7fbba))
+* record the frontend tooling choices ([f983f1b](https://github.com/ImnotCarrot/anden/commit/f983f1bbbf6a5d98aebae534d6798798615c4b66))
+* record the live map design and its tile source ([66d39fb](https://github.com/ImnotCarrot/anden/commit/66d39fbd9b1bab3e41872025a2d4d09e8055c2dd))
+* record the map and web redesign ([beed993](https://github.com/ImnotCarrot/anden/commit/beed99382356b031dcdd84e17246febd14ed1809))
+* record what Renfe's vehicle statuses mean ([8796c40](https://github.com/ImnotCarrot/anden/commit/8796c401ee70d9a8ad4a4b0500c5fd4568aab289))
+* rule out AWS Amplify for hosting ([f96f678](https://github.com/ImnotCarrot/anden/commit/f96f678c9d74c3ee5a0f0851ba039936ed596e02))
+* trim the decision log to technical decisions ([c94b620](https://github.com/ImnotCarrot/anden/commit/c94b6204c45cf8724c054df5e607f9f12cf06fb2))
+* write the decisions and notes in first person ([76bc4c6](https://github.com/ImnotCarrot/anden/commit/76bc4c60bdd230bdc95f489911cab3804e13f391))
+
 ## [0.2.0](https://github.com/ImnotCarrot/anden/compare/v0.1.0...v0.2.0) (2026-12-09)
 
 
