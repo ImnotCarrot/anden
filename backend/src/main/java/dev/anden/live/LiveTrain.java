@@ -11,7 +11,8 @@ import java.time.Instant;
  * @param line short name, e.g. "C1"
  * @param color line colour without '#', e.g. "73B6E0"
  * @param stopId the stop {@code status} refers to
- * @param scheduledAt scheduled arrival at {@code stopId} (departure if the train is stopped there)
+ * @param scheduledAt scheduled arrival at {@code stopId}; departure if the train is stopped there
+ *     or has left it
  * @param delaySeconds reported delay; null if the trip updates feed has none for this train
  * @param expectedAt {@code scheduledAt + delaySeconds}; null if either is unknown
  * @param positionAt when the position was measured

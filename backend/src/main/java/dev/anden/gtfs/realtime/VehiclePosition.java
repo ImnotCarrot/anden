@@ -21,10 +21,16 @@ public record VehiclePosition(
     String stopId,
     Instant timestamp) {
 
-  /** Position of the train relative to {@code stopId}. */
+  /**
+   * Position of the train relative to {@code stopId}. Renfe cycles through the three at every stop:
+   * incoming, stopped, departed (see {@link FeedMapper}).
+   */
   public enum VehicleStatus {
+    /** Approaching {@code stopId}. */
     INCOMING_AT,
+    /** At {@code stopId}. */
     STOPPED_AT,
-    IN_TRANSIT_TO
+    /** Has just left {@code stopId} and is on its way to the next stop. */
+    DEPARTED_FROM
   }
 }

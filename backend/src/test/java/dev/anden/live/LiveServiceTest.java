@@ -128,6 +128,23 @@ class LiveServiceTest {
   }
 
   @Test
+  void usesTheDepartureOnceTheTrainHasLeft() {
+    given(catalog.tripContexts(anyCollection(), any()))
+        .willReturn(Map.of(new TripStop("4141M84929C2", "06006"), lorca()));
+    var update = new TripUpdate("4141M84929C2", false, 120, List.of(), null);
+
+    LiveState state =
+        service.build(
+            snapshot(
+                List.of(vehicle("4141M84929C2", "06006", VehicleStatus.DEPARTED_FROM)),
+                Map.of("4141M84929C2", update)));
+
+    LiveTrain train = state.trains().getFirst();
+    assertThat(train.scheduledAt()).isEqualTo(SCHEDULED_DEPARTURE);
+    assertThat(train.expectedAt()).isEqualTo(SCHEDULED_DEPARTURE.plusSeconds(120));
+  }
+
+  @Test
   void keepsTrainsMissingFromTheScheduleWithTheirNucleo() {
     given(catalog.tripContexts(anyCollection(), any())).willReturn(Map.of());
 
@@ -135,8 +152,8 @@ class LiveServiceTest {
         service.build(
             snapshot(
                 List.of(
-                    vehicle("4141M84929C2", "06006", VehicleStatus.IN_TRANSIT_TO),
-                    vehicle("1040L19799C1", "18000", VehicleStatus.IN_TRANSIT_TO)),
+                    vehicle("4141M84929C2", "06006", VehicleStatus.DEPARTED_FROM),
+                    vehicle("1040L19799C1", "18000", VehicleStatus.DEPARTED_FROM)),
                 Map.of(
                     "1040L19799C1", new TripUpdate("1040L19799C1", true, null, List.of(), null))));
 
@@ -159,7 +176,7 @@ class LiveServiceTest {
     service.onSnapshot(
         new RealtimeSnapshotUpdated(
             snapshot(
-                List.of(vehicle("4141M84929C2", "06006", VehicleStatus.IN_TRANSIT_TO)), Map.of())));
+                List.of(vehicle("4141M84929C2", "06006", VehicleStatus.DEPARTED_FROM)), Map.of())));
 
     assertThat(service.current().trains()).isEmpty();
     assertThat(events).isEmpty();
