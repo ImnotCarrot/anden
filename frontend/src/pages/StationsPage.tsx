@@ -8,7 +8,7 @@ import { matching } from '../live/stations'
 export function StationsPage() {
   return (
     <section className="flex max-w-2xl flex-col gap-4">
-      <h1 className="text-2xl font-bold">Estaciones</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Estaciones</h1>
       <NucleoPicker>{(nucleo) => <StationList nucleo={nucleo} />}</NucleoPicker>
     </section>
   )
@@ -28,7 +28,7 @@ function StationList({ nucleo }: { nucleo: string }) {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Atocha, Sol, Fuenlabrada…"
-          className="rounded border border-slate-300 bg-white px-3 py-2"
+          className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 shadow-xs transition-colors placeholder:text-slate-400 hover:border-slate-400"
         />
       </label>
       {stops.isPending ? (
@@ -40,13 +40,13 @@ function StationList({ nucleo }: { nucleo: string }) {
       ) : (
         <ul
           aria-label="Estaciones"
-          className="divide-y divide-slate-200 rounded border border-slate-200 bg-white"
+          className="divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-900/5"
         >
           {found.map((stop) => (
             <li key={stop.id}>
               <Link
                 to={`/estaciones/${stop.id}`}
-                className="block px-3 py-2.5 hover:bg-slate-50"
+                className="hover:bg-brand-50 hover:text-brand-700 flex items-center justify-between px-4 py-3 font-medium transition-colors"
               >
                 {stop.name}
               </Link>

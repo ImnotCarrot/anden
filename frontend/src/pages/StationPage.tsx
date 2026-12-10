@@ -21,7 +21,9 @@ export function StationPage() {
   if (board.error instanceof ApiError && board.error.status === 404) {
     return (
       <section>
-        <h1 className="text-2xl font-bold">Estación desconocida</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">
+          Estación desconocida
+        </h1>
         <p className="mt-2">
           No hay ninguna estación «{id}» con servicio.{' '}
           <Link className="underline" to="/estaciones">
@@ -40,7 +42,7 @@ export function StationPage() {
             Estaciones
           </Link>
         </p>
-        <h1 className="text-2xl font-bold">
+        <h1 className="text-3xl font-semibold tracking-tight">
           {board.data?.stop.name ?? 'Estación'}
         </h1>
         {board.data && (
@@ -55,7 +57,10 @@ export function StationPage() {
           aria-labelledby="station-alerts"
           className="flex flex-col gap-2"
         >
-          <h2 id="station-alerts" className="text-lg font-semibold">
+          <h2
+            id="station-alerts"
+            className="text-lg font-semibold tracking-tight"
+          >
             Incidencias
           </h2>
           {alerts.data.alerts.map((alert) => (
@@ -86,13 +91,13 @@ function DepartureBoard({ departures }: { departures: Departure[] }) {
   }
   return (
     <div>
-      <table className="w-full border-collapse overflow-hidden rounded bg-slate-900 text-left text-slate-50">
+      <table className="bg-ink w-full border-collapse overflow-hidden rounded-2xl text-left text-slate-50 shadow-lg">
         <caption className="mb-2 text-left text-lg font-semibold text-slate-900">
           Próximas salidas
         </caption>
-        <thead className="text-xs tracking-wide text-slate-300 uppercase">
+        <thead className="bg-white/5 text-xs tracking-wider text-slate-400 uppercase">
           <tr>
-            <th scope="col" className="px-3 py-2 font-medium">
+            <th scope="col" className="px-4 py-2.5 font-medium">
               Hora
             </th>
             <th scope="col" className="px-2 py-2 font-medium">
@@ -101,12 +106,12 @@ function DepartureBoard({ departures }: { departures: Departure[] }) {
             <th scope="col" className="px-2 py-2 font-medium">
               Destino
             </th>
-            <th scope="col" className="px-3 py-2 font-medium">
+            <th scope="col" className="px-4 py-2.5 font-medium">
               Estado
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-700">
+        <tbody className="divide-y divide-white/10">
           {departures.map((departure) => (
             <DepartureRow key={departure.tripId} departure={departure} />
           ))}
@@ -128,7 +133,7 @@ function DepartureRow({ departure }: { departure: Departure }) {
     Math.abs(departure.delay) >= LATE_SECONDS
   return (
     <tr className={departure.canceled ? 'text-slate-400' : undefined}>
-      <td className="px-3 py-2 align-top whitespace-nowrap tabular-nums">
+      <td className="px-4 py-3 align-top whitespace-nowrap tabular-nums">
         {moved ? (
           <>
             <span className="font-semibold text-amber-300">
@@ -145,13 +150,13 @@ function DepartureRow({ departure }: { departure: Departure }) {
           </span>
         )}
       </td>
-      <td className="px-2 py-2 align-top">
+      <td className="px-2 py-3 align-top">
         <LineBadge line={departure.line} />
       </td>
-      <td className="px-2 py-2 align-top break-words">
+      <td className="px-2 py-3 align-top font-medium break-words">
         {departure.destination ?? 'Destino desconocido'}
       </td>
-      <td className="px-3 py-2 align-top text-sm">
+      <td className="px-4 py-3 align-top text-sm">
         <span className="flex items-center gap-1.5">
           <span
             aria-hidden

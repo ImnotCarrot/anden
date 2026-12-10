@@ -60,7 +60,7 @@ export function PunctualityPage() {
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold">Puntualidad</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Puntualidad</h1>
         <p className="max-w-3xl text-slate-700">
           Elaboración propia de anden: cada salida de un tren que veo en tiempo
           real, con el retraso que da Renfe en ese momento. Renfe no publica
@@ -76,7 +76,7 @@ export function PunctualityPage() {
         <div
           role="group"
           aria-label="Periodo"
-          className="flex overflow-hidden rounded border border-slate-300"
+          className="flex overflow-hidden rounded-full bg-white p-0.5 shadow-xs ring-1 ring-slate-300"
         >
           {PERIODS.map((p) => (
             <button
@@ -86,8 +86,8 @@ export function PunctualityPage() {
               onClick={() => update({ period: p })}
               className={
                 p === period
-                  ? 'bg-slate-900 px-3 py-1 text-white'
-                  : 'bg-white px-3 py-1 hover:bg-slate-100'
+                  ? 'bg-ink rounded-full px-3.5 py-1 text-sm font-medium text-white'
+                  : 'rounded-full px-3.5 py-1 text-sm font-medium text-slate-600 hover:text-slate-900'
               }
             >
               {p} días
@@ -175,8 +175,8 @@ function NoDays({ data }: { data: PunctualityResponse }) {
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 rounded border border-slate-200 bg-white p-4">
-      <h2 className="text-lg font-semibold">{title}</h2>
+    <section className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-900/5">
+      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
       {children}
     </section>
   )
@@ -219,9 +219,11 @@ function Tile({
   children: ReactNode
 }) {
   return (
-    <div className="flex flex-col rounded border border-slate-200 bg-white p-3">
+    <div className="flex flex-col rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
       <dt className="text-sm text-slate-600">{label}</dt>
-      <dd className="order-first text-2xl font-bold tabular-nums">{value}</dd>
+      <dd className="order-first text-3xl font-semibold tracking-tight tabular-nums">
+        {value}
+      </dd>
       <dd className="text-sm text-slate-600">{children}</dd>
     </div>
   )

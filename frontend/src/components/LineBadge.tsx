@@ -9,7 +9,7 @@ export function LineBadge({ line }: { line: BadgeLine | null }) {
   }
   return (
     <span
-      className="inline-block rounded px-1.5 py-0.5 text-sm font-bold"
+      className="inline-block min-w-8 rounded-md px-1.5 py-0.5 text-center text-sm leading-tight font-bold"
       style={{
         backgroundColor: line.color ?? '#e2e8f0',
         color: line.textColor ?? '#0f172a',
