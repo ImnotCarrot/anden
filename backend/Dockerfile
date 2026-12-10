@@ -1,7 +1,7 @@
 # One image for every environment, configured with environment variables (D-010).
 # Build from backend/: docker build -t anden-backend .
 
-FROM eclipse-temurin:21-jdk AS build
+FROM eclipse-temurin:24-jdk AS build
 WORKDIR /src
 # Dependencies first, so a code change does not download them again.
 COPY mvnw pom.xml ./
@@ -11,7 +11,7 @@ COPY src src
 RUN ./mvnw -B -ntp package -DskipTests \
  && java -Djarmode=tools -jar target/anden-*.jar extract --layers --launcher --destination /app
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:24-jre
 RUN useradd --system --uid 10001 anden \
  && mkdir -p /app/data && chown anden /app/data
 WORKDIR /app
