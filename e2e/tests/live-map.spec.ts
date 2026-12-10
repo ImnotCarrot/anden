@@ -33,7 +33,7 @@ test('changes núcleo and keeps it in the URL', async ({ page }) => {
   await expect(page.getByLabel('Núcleo')).toHaveValue('10')
 })
 
-test('opens a train from the URL and goes to its next station', async ({
+test('opens a train from the URL and goes to the station it has left', async ({
   page,
 }) => {
   await page.goto('/?nucleo=10&tren=1043J20034C3')
@@ -43,6 +43,8 @@ test('opens a train from the URL and goes to its next station', async ({
   await expect(panel.getByRole('heading')).toContainText('C3')
   await expect(panel).toContainText('C3-20034')
   await expect(panel).toContainText('23 min tarde')
+  // Renfe's IN_TRANSIT_TO: the train has just left Sol (docs/DATA_SOURCES.md).
+  await expect(panel).toContainText('Ha salido deSol')
 
   await panel.getByRole('link', { name: 'Sol' }).click()
 
