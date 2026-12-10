@@ -1,0 +1,40 @@
+# HTTPS is done in front of this (Tailscale Funnel, D-030): here everything is plain HTTP.
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	# Compress everything but the live stream, which has to go out as it is written.
+	@compressible not path /api/live/stream
+	encode @compressible zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy {$ANDEN_BACKEND:backend:8080}
+	}
+	# Health only: the rest of Actuator (metrics) stays private.
+	handle /actuator/health* {
+		reverse_proxy {$ANDEN_BACKEND:backend:8080}
+	}
+	handle /actuator/* {
+		respond 404
+	}
+
+	handle {
+		root * /srv
+		# Files with a hash in the name never change; the rest (index.html for every
+		# route of the app) always has to be checked.
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@other not path /assets/*
+		header @other Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
+}
