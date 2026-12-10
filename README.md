@@ -7,7 +7,7 @@ Cercanías de Renfe en tiempo real y un histórico propio de puntualidad, hecho 
 ## Qué hace
 - Un mapa en vivo con los trenes de Cercanías de cada núcleo, coloreados según su retraso y sobre el trazado de sus líneas.
 - Un panel por estación con las próximas salidas, la hora prevista y el retraso real, como la pantalla del andén.
-- Estadísticas de puntualidad: ranking de líneas y estaciones, un mapa de calor por franja horaria y la evolución diaria, a partir de un histórico que la aplicación va guardando.
+- Estadísticas de puntualidad: ranking de líneas y estaciones, un mapa de calor por día de la semana y hora, y la evolución día a día, a partir de un histórico que la aplicación va guardando.
 - Las incidencias que Renfe tiene publicadas en cada momento.
 
 ## Por qué lo hice
@@ -47,7 +47,7 @@ Lo explico con más detalle en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 |---|---|
 | Backend | Java 21 · Spring Boot 4 · Spring JDBC · Flyway · Server-Sent Events · Micrometer |
 | Datos | PostgreSQL 17 (particionado nativo) |
-| Frontend | React 19 · TypeScript · Vite · TanStack Query · MapLibre GL · Tailwind |
+| Frontend | React 19 · TypeScript · Vite · TanStack Query · MapLibre GL · Recharts · Tailwind |
 | Calidad | JUnit 5 · Testcontainers · WireMock · ArchUnit · Vitest · Playwright |
 | Entrega | GitHub Actions · Docker · release-please · Dependabot · CodeQL · gitleaks |
 

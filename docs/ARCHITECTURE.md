@@ -20,7 +20,7 @@ anden/
 | `gtfs.statics` | Descarga el GTFS una vez al día (con petición condicional), lo lee en streaming quedándose solo con la ventana de ayer, hoy y mañana, y lo carga con `COPY` en staging y un cambio atómico. También importa el trazado de las líneas, ya simplificado (D-023) | — |
 | `gtfs.realtime` | Lee posiciones, retrasos y avisos cada 30 s, con `If-None-Match` y backoff por feed, y guarda una instantánea inmutable en memoria (D-015) | — |
 | `live` | Une cada instantánea con los horarios (línea, destino, parada, hora prevista y retraso) en un `LiveState` inmutable (D-016). Calcula el recorrido de un viaje y el panel de salidas, con el retraso aplicado a las paradas siguientes (D-017) | `gtfs.*` |
-| `punctuality` | Con cada `LiveState` apunta el retraso de cada tren en la parada en la que está, y se queda con la mejor observación (D-027). Agrega por la noche y guarda el detalle 30 días | `live` |
+| `punctuality` | Con cada `LiveState` apunta el retraso de cada tren en la parada en la que está, y se queda con la mejor observación (D-027). Agrega por la noche y guarda el detalle 30 días (D-028). Da los agregados de un rango de días por línea, estación, día de la semana y hora, y día a día (D-029) | `live` |
 | `alerts` | Incidencias vigentes por núcleo, parada o línea. Junta los avisos duplicados y les pone nombre de línea y de parada una vez por instantánea (D-018) | `gtfs.*` |
 | `api` | Controladores REST, flujo SSE (`/api/live/stream`) y OpenAPI | todos (solo lectura) |
 

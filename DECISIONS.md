@@ -372,3 +372,24 @@ Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
 - **Consecuencias:**
   - con datos reales, el día 10 tenía 62 210 salidas previstas. En los 5 minutos que grabé vi 261, todas de la hora de las 11 de Madrid;
   - el histórico agregado crece unas 18 000 filas al día (las del día 10), una por línea, estación y hora con servicio. Es más de lo que calculé en D-009, porque también guardo las horas sin observaciones (para la cobertura). Si llega a pesar demasiado, puedo dejar de guardar las filas con `observed = 0` y calcular la cobertura en `punctuality_day`.
+
+## D-029 · API y página de puntualidad
+- **Fecha:** 2026-12-10 · **Estado:** Aceptada
+- **Contexto:** el #18 pide un ranking de líneas y estaciones, un mapa de calor por hora y día y la evolución día a día con Recharts. Los datos ya están en `punctuality_daily` (D-028). Me faltaba decidir qué da la API, cómo ordeno los rankings y cómo dibujo cada cosa.
+- **Opciones:**
+  - API: un endpoint por gráfico, o uno que lo dé todo para un núcleo y un rango de días.
+  - Mapa de calor: hora × fecha, u hora × día de la semana.
+  - Rankings: por porcentaje en hora, por retraso medio, o por porcentaje de más de 5 minutos.
+  - Gráficos: todo con Recharts, o Recharts solo para la evolución.
+- **Decisión:**
+  - `GET /api/punctuality?nucleo=&days=` (o `from` y `to`) lo da todo de una vez: el resumen, las líneas, las estaciones, el día de la semana y la hora, y cada día. Son cinco consultas agrupadas sobre `punctuality_daily`. La página las necesita todas a la vez, y así hace una sola petición. Por defecto son los últimos 30 días hasta ayer, y como mucho 366.
+  - El periodo se pide en días (`days=7`) y es el servidor quien decide qué día fue ayer. La primera versión calculaba las fechas en el navegador, y con el reloj del backend desplazado (D-025) pedía un rango donde no había datos.
+  - Cada grupo lleva contadores (vistas, previstas, en hora, de 1 a 5 min, de más de 5 min), el retraso medio y el máximo. Los nombres de las estaciones y los colores de las líneas salen de los horarios cargados: si una línea o una estación ya no está, sale sin color o con su id.
+  - La API no ordena los rankings. Los ordeno en la web por porcentaje de salidas en hora, después por retraso medio y después por salidas vistas. Dejo fuera las líneas y estaciones con menos de 20 salidas vistas, porque con tan pocas el porcentaje no significa nada, y digo cuántas he dejado fuera.
+  - El mapa de calor es día de la semana × hora de la salida prevista. Con hora × fecha, 90 días serían 90 filas, y lo que interesa es si las horas punta de los lunes van peor. Las horas de después de medianoche van al final, porque pertenecen al día de servicio anterior. Es una tabla HTML con el porcentaje escrito en cada celda y cinco tonos de un mismo verde, sin Recharts: Recharts no tiene mapa de calor, y una tabla se puede leer con un lector de pantalla.
+  - La evolución diaria es un gráfico de barras apiladas de Recharts 3.11 con el reparto de cada día. Uso los mismos colores que en el mapa (D-022). Con el validador de paletas, verde y ámbar quedan justos para el daltonismo (ΔE 7), así que el gráfico lleva siempre su leyenda en texto, el orden de apilado fijo y una tabla con los mismos datos.
+  - Recharts va en su propio trozo y solo se descarga al abrir la página: son 122 KB con gzip.
+  - Al final de la página explico cómo calculo la puntualidad y que es elaboración propia, como piden las condiciones de Renfe Data (ver `docs/DATA_SOURCES.md`).
+- **Consecuencias:**
+  - en los E2E no hay días anteriores a la grabación, así que solo compruebo el mensaje de que aún no hay datos. Los gráficos con datos los prueban los tests de la web, con datos de ejemplo;
+  - con los 5 minutos que grabé el día 10, Madrid sale con un 4 % de salidas en hora y una media de 10 min 46 s de retraso. Son 93 salidas de 17 277 previstas, así que no dicen nada todavía. Para ver algo con sentido hacen falta días enteros con el backend leyendo sin parar.
