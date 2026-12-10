@@ -240,7 +240,7 @@ Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
   - oxlint no tiene todas las reglas de ESLint, pero sí las de React y hooks, que son las que me importan aquí.
 
 ## D-022 · Mapa en vivo
-- **Fecha:** 2026-12-09 · **Estado:** Aceptada
+- **Fecha:** 2026-12-09 · **Estado:** Aceptada (cómo se pintan los trenes lo sustituye D-032)
 - **Contexto:** el #7 pide un mapa con los trenes de un núcleo coloreados según el retraso, el trazado de las líneas y un panel con la información del tren. En D-007 elegí MapLibre GL (react-map-gl). Me faltaban unas teselas gratuitas y un criterio para los colores. Para los trazados tendría que importar `shapes.txt`, que hasta ahora no importaba (D-013).
 - **Opciones:**
   - Teselas: OpenFreeMap (sin clave ni límites), MapTiler (con clave y cuota gratuita), CARTO (en su plan gratuito solo permite uso no comercial) o servirlas yo mismo.
@@ -452,3 +452,23 @@ Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
   - un cambio integrado en `main` llega a la web en unos 10 minutos: lo que tardan las imágenes más la siguiente vuelta del `updater`;
   - si una imagen rota pasara el CI, el `updater` la desplegaría. Para volver atrás basta con fijar en el `compose` una etiqueta `sha-…` anterior;
   - Dependabot también vigila el `Dockerfile` de la web.
+
+## D-032 · Rediseño del mapa y de la web
+- **Fecha:** 2026-12-10 · **Estado:** Aceptada · **Sustituye a:** cómo se pintan los trenes en D-022
+- **Contexto:** el mapa volvía a encuadrar el núcleo con cada actualización y te quitaba el zoom cada 30 s. Los trenes eran puntos que saltaban de golpe a su nueva posición, y la web tenía un aspecto muy básico.
+- **Opciones:**
+  - Trenes: marcadores de React con un SVG, o un icono dentro de una capa de MapLibre.
+  - Movimiento: animar en MapLibre con `setData` a cada fotograma, o calcular una predicción de dónde estará el tren entre lecturas.
+  - Tipografía: Inter desde Google Fonts, servida por la propia web, o la del sistema.
+- **Decisión:**
+  - El mapa solo vuelve a encuadrar cuando cambia la zona, es decir, al cambiar de núcleo. Comparo las coordenadas y no el objeto, que se crea de nuevo en cada render.
+  - Cada tren es un pictograma de tren sobre un círculo. El círculo sigue diciendo el retraso con su color y el borde la línea, como en D-022. El pictograma lo dibujo con un `canvas` al cargar el mapa, así que no hay ficheros que descargar, y sigue siendo una capa de MapLibre, que va bien con cientos de trenes. Sobre ámbar va en oscuro, porque en blanco no se lee.
+  - Tras cada actualización los trenes se deslizan durante 1,5 s desde donde estaban hasta donde dice Renfe. No me invento posiciones entre lecturas: el tren se mueve hasta un dato real y se queda ahí. Si el salto pasa de 5 km (un fallo del GPS o un tren que acaba de aparecer), va directo. Con «reducir movimiento» activado en el sistema, también va directo.
+  - Las estaciones aparecen al acercarse, y sus nombres un poco más cerca. Las líneas llevan un borde blanco para que se lean como vía.
+  - Inter con `@fontsource-variable/inter` (licencia OFL), servida desde la propia web. Con Google Fonts el navegador de cada visitante haría una petición a Google.
+  - Cabecera oscura con un logotipo propio, controles flotando sobre el mapa y tarjetas redondeadas en el resto de páginas. Los colores de anden son un azul y tinta, sin nada de la identidad visual de Renfe (ver `docs/DATA_SOURCES.md`).
+  - En el móvil la leyenda se abre con un botón, el panel del tren sale abajo y se quitan los botones de zoom, porque ahí se usan dos dedos.
+- **Consecuencias:**
+  - la fuente añade unos 48 KB (woff2, solo el alfabeto latino) a la primera visita;
+  - el deslizamiento son 90 fotogramas cada 30 s que regeneran el GeoJSON de los trenes; con 130 trenes en Rodalies no se nota;
+  - el mapa de verdad no se puede probar con jsdom (D-022): el movimiento tiene tests unitarios, y el pictograma y el encuadre los prueban los E2E y una revisión a ojo.
