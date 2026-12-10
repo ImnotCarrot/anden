@@ -37,8 +37,9 @@ services:
       ANDEN_DB_URL: jdbc:postgresql://db:5432/anden
       ANDEN_DB_USER: anden
       ANDEN_DB_PASSWORD: ${ANDEN_DB_PASSWORD}
-      # 512 MB of heap, the budget of D-010, whatever the machine has, and the serial collector.
-      JAVA_TOOL_OPTIONS: -Xmx512m -XX:+UseSerialGC
+      # Up to 512 MB of heap, the budget of D-010, whatever the machine has. The rest as in the
+      # image: it starts at 64 MB, with the serial collector (D-034).
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx512m -XX:+UseSerialGC
     # Two cores: the JVM sizes its threads for them, and the daily import cannot take over the PC.
     cpus: 2
     volumes:
