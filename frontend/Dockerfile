@@ -17,4 +17,5 @@ COPY Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /src/dist /srv
 USER nobody
 EXPOSE 8080
-HEALTHCHECK --interval=10s --timeout=3s CMD wget -q --spider http://127.0.0.1:8080/ || exit 1
+HEALTHCHECK --interval=60s --timeout=3s --start-period=10s --start-interval=1s \
+  CMD wget -q --spider http://127.0.0.1:8080/ || exit 1
