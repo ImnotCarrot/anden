@@ -56,7 +56,7 @@ Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
   - borrar el detalle antiguo es un `DROP` de una partición, instantáneo.
 
 ## D-010 · Despliegue
-- **Fecha:** 2026-12-07 · **Estado:** Propuesta (lo decido antes de la fase 5)
+- **Fecha:** 2026-12-07 · **Estado:** Sustituida por D-030
 - **Contexto:** necesito un proceso siempre encendido que lea cada 30 s. Si uso un plan gratuito que se duerme cuando no hay tráfico, el histórico se queda con huecos.
 - **Opciones gratuitas:**
   - Oracle Cloud Always Free: una VM ARM encendida 24/7. Pide tarjeta, recortó la cuota en 2026 y puede reclamar las VMs que no se usan.
@@ -393,3 +393,31 @@ Estados: **Propuesta** (aún sin confirmar) · **Aceptada** · **Sustituida**.
 - **Consecuencias:**
   - en los E2E no hay días anteriores a la grabación, así que solo compruebo el mensaje de que aún no hay datos. Los gráficos con datos los prueban los tests de la web, con datos de ejemplo;
   - con los 5 minutos que grabé el día 10, Madrid sale con un 4 % de salidas en hora y una media de 10 min 46 s de retraso. Son 93 salidas de 17 277 previstas, así que no dicen nada todavía. Para ver algo con sentido hacen falta días enteros con el backend leyendo sin parar.
+
+## D-030 · Despliegue en mi PC con Tailscale Funnel
+- **Fecha:** 2026-12-10 · **Estado:** Aceptada · **Sustituye a:** D-010
+- **Contexto:** en D-010 dejé el hosting sin decidir. Antes de elegir volví a mirar las opciones, porque desde entonces han cambiado varias cosas. También medí lo que va a ocupar la base de datos: cada fila de `punctuality_daily` ocupa unos 149 B con su índice, y con unas 18 000 filas al día (D-028) son 2,7 MB diarios, cerca de 1 GB al año. A eso se suman unos 360 MB de detalle (D-027).
+- **Opciones (comprobadas el 2026-12-10):**
+  - Render free + Neon free, que era la alternativa de D-010, ya no me sirve por dos motivos:
+    - el servicio gratuito de Render se duerme a los 15 minutos sin visitas, y mientras duerme no lee Renfe;
+    - Neon free da 1 GB por proyecto y 100 horas de cómputo de 0,25 CU al mes (unas 400 h). Con una escritura cada 30 s la base de datos no se suspende nunca, así que se acabarían en unos 16 días. Y el histórico llenaría el GB en unos 7 meses.
+  - Oracle Always Free: en 2026 bajó a 2 OCPU y 12 GB. Pide tarjeta, suele quedarse sin capacidad para crear VMs ARM y puede reclamar las VMs que pasan 7 días con poco uso, que es justo lo que hace anden.
+  - Google Cloud e2-micro: gratis con tarjeta, solo en EE. UU. y con 1 GB de RAM para la JVM y PostgreSQL juntos.
+  - Un VPS de Hetzner: unos 6 € al mes con IPv4 después de la subida de junio de 2026.
+  - Mi PC, publicado con un túnel:
+    - los *quick tunnels* de Cloudflare no admiten SSE (el mapa no se actualizaría) y cambian de dirección en cada arranque;
+    - un túnel con nombre de Cloudflare funciona bien, pero necesita un dominio propio.
+  - Tailscale Funnel: gratis para uso personal, con una dirección fija `*.ts.net` y HTTPS incluido. Está en beta y su documentación no dice nada de SSE.
+- **Decisión:** anden corre en mi PC con Docker y lo publico con Tailscale Funnel.
+  - Antes de decidirlo lo probé de verdad. Publiqué el backend con Funnel y me conecté desde fuera de la tailnet, resolviendo el nombre con DNS público:
+    - el flujo SSE aguantó abierto, con un estado completo cada 30 s y el `ping` cada 15 s;
+    - las peticiones tardan entre 0,25 y 0,36 s;
+    - `/api/live` de toda España (206 KB) tarda 0,31 s;
+    - la primera petición tardó 21 s, porque Tailscale emitió el certificado en ese momento.
+  - La base de datos va en el disco del PC, así que el tamaño del histórico deja de ser un problema.
+- **Consecuencias:**
+  - el histórico solo crece mientras el PC está encendido. Los días con el PC apagado quedan con huecos o a medias, y la página de puntualidad ya enseña cuántas salidas vi de las previstas (D-028);
+  - todo va en Docker con reinicio automático, para que vuelva solo cuando se enciende el PC;
+  - la imagen del backend sigue siendo la de D-025, así que si algún día paso a un VPS, el cambio es el sitio, no la aplicación;
+  - Funnel solo abre el puerto 443 de un servicio local, y el resto del PC no queda expuesto;
+  - el plan gratuito de Tailscale es para uso no comercial, y anden lo es.
