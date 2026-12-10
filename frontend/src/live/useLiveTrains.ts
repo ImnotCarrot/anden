@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { LIVE_EVENT, liveStreamUrl, type LiveResponse } from '../api/live'
+import { usePageVisible } from './usePageVisible'
 
 /**
  * connecting: waiting for the first snapshot; open: receiving them;
@@ -14,8 +15,14 @@ interface State {
   connection: LiveConnection
 }
 
-/** Trains of a núcleo, kept up to date over Server-Sent Events (D-016). */
+/**
+ * Trains of a núcleo, kept up to date over Server-Sent Events (D-016). The
+ * stream is closed while the page is in the background, keeping the last data,
+ * and opened again when it comes back: the server starts every stream with the
+ * current state (D-034).
+ */
 export function useLiveTrains(nucleo: string): Omit<State, 'nucleo'> {
+  const visible = usePageVisible()
   const [state, setState] = useState<State>({
     nucleo,
     live: null,
@@ -23,6 +30,9 @@ export function useLiveTrains(nucleo: string): Omit<State, 'nucleo'> {
   })
 
   useEffect(() => {
+    if (!visible) {
+      return
+    }
     const source = new EventSource(liveStreamUrl(nucleo))
     source.addEventListener(LIVE_EVENT, (event) => {
       const live = JSON.parse(
@@ -40,7 +50,7 @@ export function useLiveTrains(nucleo: string): Omit<State, 'nucleo'> {
       )
     })
     return () => source.close()
-  }, [nucleo])
+  }, [nucleo, visible])
 
   // Until the new núcleo's first snapshot arrives, do not show the old one.
   if (state.nucleo !== nucleo) {
