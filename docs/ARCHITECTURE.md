@@ -28,7 +28,7 @@ anden/
 1. **A las 05:00 (hora de Madrid)**, y al arrancar si faltan datos, importo los horarios de la ventana de fechas.
 2. **Cada 30 s** leo los 3 feeds (`RealtimeSnapshot`), los uno con los horarios (`LiveState`) y envío a cada cliente SSE los trenes de su núcleo.
 3. **Con cada instantánea** guardo el retraso de cada tren en la parada en la que está: un upsert por fecha de servicio, viaje y parada que solo cambia la fila si la nueva observación es mejor (ha salido > parado > llegando). Repetir una instantánea no cambia nada.
-4. **Cada noche** agrego el día anterior por línea, estación y hora en `punctuality_daily` y borro las particiones de detalle de hace más de 30 días.
+4. **Cada noche, a las 04:30** (y al arrancar), agrego cada día pendiente por línea, estación y hora en `punctuality_daily`: las salidas vistas frente a las previstas y su retraso. Después borro las particiones de detalle de hace más de 30 días (D-028).
 
 ## Decisiones que marcan el diseño
 - La base de datos es pequeña (los planes gratuitos dan 1 GB), así que importo una ventana de horarios y guardo agregados. Ver D-008 y D-009 en `DECISIONS.md`.
