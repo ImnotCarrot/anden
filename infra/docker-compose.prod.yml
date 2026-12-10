@@ -1,0 +1,75 @@
+# Production on my PC (D-030, D-031). The images come from GHCR, built by GitHub Actions on every
+# change to main. Tailscale Funnel publishes the web, which only listens on this machine.
+#
+# First time: copy infra/.env.example to infra/.env and set the password, then
+#   docker compose -f infra/docker-compose.prod.yml up -d
+#   tailscale funnel --bg 8088
+name: anden-prod
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: anden
+      POSTGRES_USER: anden
+      POSTGRES_PASSWORD: ${ANDEN_DB_PASSWORD:?set it in infra/.env}
+      TZ: Europe/Madrid
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U anden -d anden"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    image: ghcr.io/imnotcarrot/anden-backend:main
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ANDEN_DB_URL: jdbc:postgresql://db:5432/anden
+      ANDEN_DB_USER: anden
+      ANDEN_DB_PASSWORD: ${ANDEN_DB_PASSWORD}
+      # 512 MB, the budget of D-010, whatever the machine has.
+      JAVA_TOOL_OPTIONS: -Xmx512m
+    volumes:
+      # Cached GTFS zip, so a restart does not download it again.
+      - gtfs-cache:/app/data
+
+  web:
+    image: ghcr.io/imnotcarrot/anden-web:main
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      # Only on this machine: Tailscale Funnel takes it from here to the internet.
+      - "127.0.0.1:8088:8080"
+
+  # Continuous deployment the other way round: GitHub cannot reach this PC, so every 5 minutes
+  # this pulls the images of main and recreates the backend and the web if they changed.
+  updater:
+    image: docker:29-cli
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./docker-compose.prod.yml:/deploy/docker-compose.prod.yml:ro
+      - ./.env:/deploy/.env:ro
+    working_dir: /deploy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          docker compose -f docker-compose.prod.yml pull --quiet backend web \
+            && docker compose -f docker-compose.prod.yml up -d --no-deps backend web
+          # Only the old anden images, not those of anything else on this machine.
+          docker image prune -f --filter label=org.opencontainers.image.source=https://github.com/ImnotCarrot/anden > /dev/null
+          sleep 300
+        done
+
+volumes:
+  db-data:
+  gtfs-cache:
