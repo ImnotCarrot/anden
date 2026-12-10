@@ -23,6 +23,7 @@ USER anden
 EXPOSE 8080
 # The GTFS zip is cached in /app/data/gtfs (anden.gtfs.cache-dir is relative to the working dir).
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
-HEALTHCHECK --interval=10s --timeout=3s --start-period=60s \
+# Checked every 2 s while it starts, so whoever waits for it is not held up, and every minute after.
+HEALTHCHECK --interval=60s --timeout=3s --start-period=60s --start-interval=2s \
   CMD curl -fsS http://localhost:8080/actuator/health/readiness || exit 1
 ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]

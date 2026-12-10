@@ -19,9 +19,13 @@ services:
       - db-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U anden -d anden"]
-      interval: 10s
+      # Every 2 s while it starts and every minute after: each check is a process that Docker
+      # starts inside the container, and at 10 s they were most of the idle CPU (D-034).
+      interval: 60s
+      start_period: 60s
+      start_interval: 2s
       timeout: 3s
-      retries: 10
+      retries: 3
 
   backend:
     image: ghcr.io/imnotcarrot/anden-backend:main
