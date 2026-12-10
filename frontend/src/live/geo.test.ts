@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { stops, train } from '../test/fixtures'
-import { boundsOf, trainsToGeoJson } from './geo'
+import { boundsOf, sameBounds, stopsToGeoJson, trainsToGeoJson } from './geo'
 
 describe('trainsToGeoJson', () => {
   it('places each train with its delay level and line colour', () => {
@@ -42,5 +42,23 @@ describe('boundsOf', () => {
 
   it('is null without stations', () => {
     expect(boundsOf([])).toBeNull()
+  })
+})
+
+describe('stopsToGeoJson', () => {
+  it('places each station with its name', () => {
+    expect(stopsToGeoJson(stops).features[0]).toEqual({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [-3.6892, 40.4066] },
+      properties: { id: '18000', name: 'Madrid-Atocha Cercanías' },
+    })
+  })
+})
+
+describe('sameBounds', () => {
+  it('compares the area, not the object', () => {
+    expect(sameBounds(boundsOf(stops), boundsOf(stops))).toBe(true)
+    expect(sameBounds(boundsOf(stops), boundsOf(stops.slice(1)))).toBe(false)
+    expect(sameBounds(null, null)).toBe(true)
   })
 })

@@ -106,4 +106,17 @@ describe('LivePage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ver Madrid' }))
     expect(router.state.location.search).toBe('')
   })
+
+  it('opens the legend on demand', async () => {
+    renderApp('/')
+    const toggle = await screen.findByRole('button', { name: 'Leyenda' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+    await userEvent.click(toggle)
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('list', { name: 'Leyenda' })).toHaveTextContent(
+      'Sin datos de retraso',
+    )
+  })
 })

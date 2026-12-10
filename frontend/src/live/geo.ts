@@ -52,3 +52,21 @@ export function boundsOf(stops: Stop[]): Bounds | null {
     [east, north],
   ]
 }
+
+export function stopsToGeoJson(
+  stops: Stop[],
+): FeatureCollection<Point, { id: string; name: string }> {
+  return {
+    type: 'FeatureCollection',
+    features: stops.map((stop) => ({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [stop.lon, stop.lat] },
+      properties: { id: stop.id, name: stop.name },
+    })),
+  }
+}
+
+/** Same area, whether or not it is the same object. */
+export function sameBounds(a: Bounds | null, b: Bounds | null): boolean {
+  return JSON.stringify(a) === JSON.stringify(b)
+}
