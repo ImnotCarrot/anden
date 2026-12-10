@@ -77,6 +77,15 @@ class ObservationStore {
     partitions.add(day);
   }
 
+  /** Drops the partition of a service date, with all its observations. */
+  void dropPartition(LocalDate day) {
+    partitions.remove(day);
+    jdbc.sql(
+            "DROP TABLE IF EXISTS punctuality_observation_%s"
+                .formatted(day.format(PARTITION_SUFFIX)))
+        .update();
+  }
+
   /** Partitions that exist, oldest first. */
   List<LocalDate> partitions() {
     return jdbc.sql(
