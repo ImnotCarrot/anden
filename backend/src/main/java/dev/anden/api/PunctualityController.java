@@ -60,7 +60,7 @@ class PunctualityController {
   PunctualityResponse punctuality(
       @Parameter(description = "Prefijo del núcleo, p. ej. 10 (Madrid)", example = "10")
           @RequestParam(required = false)
-          @Pattern(regexp = UnknownNucleoException.PATTERN)
+          @Pattern(regexp = NucleoParam.PATTERN)
           String nucleo,
       @Parameter(description = "Primer día (fecha de servicio); no se combina con `days`")
           @RequestParam(required = false)
@@ -73,7 +73,7 @@ class PunctualityController {
           @Min(1)
           @Max(MAX_DAYS)
           Integer days) {
-    UnknownNucleoException.requireKnown(catalog, nucleo);
+    NucleoParam.requireKnown(catalog, nucleo);
     if (from != null && days != null) {
       throw new BadRequestException(
           "Rango de fechas no válido", "Indica `from` o `days`, pero no los dos.");

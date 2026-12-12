@@ -2,6 +2,7 @@ package dev.anden.gtfs.realtime;
 
 import com.google.protobuf.InvalidProtocolBufferException;
 import com.google.transit.realtime.GtfsRealtime.FeedMessage;
+import dev.anden.config.AndenProperties;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -24,10 +25,12 @@ class RealtimeFeedClient {
   private static final Pattern MAX_AGE = Pattern.compile("max-age=(\\d+)");
 
   private final RealtimeProperties properties;
+  private final String userAgent;
   private final HttpClient http;
 
-  RealtimeFeedClient(RealtimeProperties properties) {
+  RealtimeFeedClient(RealtimeProperties properties, AndenProperties anden) {
     this.properties = properties;
+    this.userAgent = anden.userAgent();
     this.http =
         HttpClient.newBuilder()
             .connectTimeout(properties.timeout())
@@ -45,7 +48,7 @@ class RealtimeFeedClient {
     HttpRequest.Builder request =
         HttpRequest.newBuilder(url)
             .timeout(properties.timeout())
-            .header("User-Agent", properties.userAgent())
+            .header("User-Agent", userAgent)
             .GET();
     if (etag != null) {
       request.header("If-None-Match", etag);

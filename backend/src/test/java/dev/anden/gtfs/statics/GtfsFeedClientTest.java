@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import com.sun.net.httpserver.HttpServer;
+import dev.anden.config.AndenProperties;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
@@ -12,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -64,7 +66,8 @@ class GtfsFeedClientTest {
   private GtfsFeedClient client() {
     URI url = URI.create("http://localhost:" + server.getAddress().getPort() + "/gtfs.zip");
     return new GtfsFeedClient(
-        new GtfsProperties(url, cacheDir, "-", false, "anden-test", Duration.ofSeconds(5)));
+        new GtfsProperties(url, cacheDir, "-", false, Duration.ofSeconds(5)),
+        new AndenProperties(ZoneId.of("Europe/Madrid"), null, "anden-test"));
   }
 
   @Test

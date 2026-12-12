@@ -17,7 +17,7 @@ class TimeConfigTest {
   void usesTheSystemClockByDefault() {
     Clock system = Clock.fixed(NOW, MADRID);
 
-    Clock clock = TimeConfig.clock(new AndenProperties(MADRID, null), system);
+    Clock clock = TimeConfig.clock(new AndenProperties(MADRID, null, "anden-test"), system);
 
     assertThat(clock).isSameAs(system);
   }
@@ -27,7 +27,7 @@ class TimeConfigTest {
     Instant start = Instant.parse("2026-12-10T09:28:00Z");
     MutableClock system = new MutableClock(NOW);
 
-    Clock clock = TimeConfig.clock(new AndenProperties(MADRID, start), system);
+    Clock clock = TimeConfig.clock(new AndenProperties(MADRID, start, "anden-test"), system);
     assertThat(clock.instant()).isEqualTo(start);
     assertThat(clock.getZone()).isEqualTo(MADRID);
 

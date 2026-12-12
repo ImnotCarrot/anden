@@ -12,9 +12,11 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import com.github.tomakehurst.wiremock.http.Fault;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
+import dev.anden.config.AndenProperties;
 import dev.anden.gtfs.realtime.RealtimeFeedClient.FetchResult;
 import java.net.URI;
 import java.time.Duration;
+import java.time.ZoneId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -26,18 +28,21 @@ class RealtimeFeedClientTest {
   static WireMockExtension renfe =
       WireMockExtension.newInstance().options(wireMockConfig().dynamicPort()).build();
 
+  static final AndenProperties ANDEN =
+      new AndenProperties(ZoneId.of("Europe/Madrid"), null, "anden-test");
+
   static RealtimeProperties properties(String baseUrl) {
     return new RealtimeProperties(
         URI.create(baseUrl + "/"),
         false,
         Duration.ofSeconds(30),
         Duration.ofMinutes(5),
-        "anden-test",
         Duration.ofSeconds(2),
         Duration.ofMinutes(5));
   }
 
-  private final RealtimeFeedClient client = new RealtimeFeedClient(properties(renfe.baseUrl()));
+  private final RealtimeFeedClient client =
+      new RealtimeFeedClient(properties(renfe.baseUrl()), ANDEN);
 
   @Test
   void downloadsAndParsesTheFeed() {

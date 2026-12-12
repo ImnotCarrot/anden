@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.tuple;
 import dev.anden.TestcontainersConfiguration;
 import dev.anden.gtfs.statics.ScheduleCatalog.Nucleo;
 import dev.anden.gtfs.statics.ScheduleCatalog.ScheduledDeparture;
-import dev.anden.gtfs.statics.ScheduleCatalog.ScheduledStop;
 import dev.anden.gtfs.statics.ScheduleCatalog.TripContext;
 import dev.anden.gtfs.statics.ScheduleCatalog.TripStop;
 import java.nio.file.Path;
@@ -73,6 +72,8 @@ class ScheduleCatalogIT {
   void countsRoutesAndServedStopsPerNucleo() {
     assertThat(catalog.nucleos()).hasSize(15).contains(new Nucleo("41", "Murcia/Alicante", 2, 21));
     assertThat(catalog.nucleo("10")).contains(new Nucleo("10", "Madrid", 0, 0));
+    assertThat(catalog.nucleo("41")).contains(new Nucleo("41", "Murcia/Alicante", 2, 21));
+    assertThat(catalog.nucleo("99")).isEmpty();
   }
 
   @Test
@@ -127,27 +128,6 @@ class ScheduleCatalogIT {
   }
 
   @Test
-  void givesATripWithAllItsStops() {
-    var trip = catalog.trip("4141M84929C2", LocalDate.of(2026, 12, 8)).orElseThrow();
-
-    assertThat(trip.serviceDate()).isEqualTo(LocalDate.of(2026, 12, 8));
-    assertThat(trip.line()).isEqualTo("C2");
-    assertThat(trip.destination()).isEqualTo("Águilas");
-    assertThat(trip.stops()).hasSize(11);
-    assertThat(trip.stops().get(4))
-        .isEqualTo(
-            new ScheduledStop(
-                5,
-                "06006",
-                "Lorca-Sutullena",
-                Instant.parse("2026-12-08T21:17:00Z"),
-                Instant.parse("2026-12-08T21:30:00Z")));
-    // 24:01 on the 8th is 00:01 on the 9th.
-    assertThat(trip.stops().getLast().arrivalAt()).isEqualTo(Instant.parse("2026-12-08T23:01:00Z"));
-    assertThat(catalog.trip("1040L00000C1", LocalDate.of(2026, 12, 8))).isEmpty();
-  }
-
-  @Test
   void listsTheRoutesCallingAtAStop() {
     assertThat(catalog.routeIdsAt("06006")).containsExactly("41T0027C2");
     assertThat(catalog.routeIdsAt("99999")).isEmpty();
@@ -185,6 +165,8 @@ class ScheduleCatalogIT {
     assertThat(catalog.stop("06006"))
         .hasValueSatisfying(s -> assertThat(s.name()).isEqualTo("Lorca-Sutullena"));
     assertThat(catalog.stop("99999")).isEmpty();
+    assertThat(catalog.routeExists("41T0027C2")).isTrue();
+    assertThat(catalog.routeExists("nope")).isFalse();
   }
 
   @Test
@@ -199,7 +181,6 @@ class ScheduleCatalogIT {
             "/api/stops",
             "/api/live",
             "/api/live/stream",
-            "/api/trips/{id}",
             "/api/stops/{id}/departures");
     assertThat(mvc.get().uri("/api/docs/ui"))
         .hasStatus3xxRedirection()

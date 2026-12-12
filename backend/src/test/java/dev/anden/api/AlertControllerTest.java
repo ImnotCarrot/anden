@@ -101,10 +101,7 @@ class AlertControllerTest {
         .willReturn(
             Optional.of(
                 new ScheduleCatalog.Stop("18003", "Méndez Álvaro", 40.3, -3.6, 1, List.of("10"))));
-    given(catalog.routes(null))
-        .willReturn(
-            List.of(
-                new ScheduleCatalog.Route("10T0017C5", "10", "C5", "x", 2, "FECA0A", "000000")));
+    given(catalog.routeExists("10T0017C5")).willReturn(true);
     given(alerts.active(NOW, "10", "18003", "10T0017C5")).willReturn(List.of(c5()));
 
     assertThat(mvc.get().uri("/api/alerts?nucleo=10&stop=18003&route=10T0017C5"))
@@ -129,7 +126,6 @@ class AlertControllerTest {
     given(alerts.current()).willReturn(new AlertBoard(FEED_AT, List.of()));
     given(catalog.nucleo(any())).willReturn(Optional.empty());
     given(catalog.stop(any())).willReturn(Optional.empty());
-    given(catalog.routes(null)).willReturn(List.of());
 
     assertThat(mvc.get().uri("/api/alerts?nucleo=Madrid")).hasStatus(HttpStatus.BAD_REQUEST);
     assertThat(mvc.get().uri("/api/alerts?nucleo=99")).hasStatus(HttpStatus.NOT_FOUND);

@@ -8,9 +8,9 @@ anden/
 ├── backend/      Spring Boot 4 (Maven wrapper)
 ├── frontend/     React 19 + TypeScript + Vite, y la imagen que la sirve con Caddy
 ├── e2e/          Playwright y los feeds grabados que sirve WireMock
-├── infra/        docker-compose de desarrollo, E2E y producción
+├── infra/        docker-compose de E2E y producción
 ├── docs/         este documento, fuentes de datos y capturas
-├── compose.yaml  todo en un comando: docker compose up
+├── compose.yaml  todo en un comando (docker compose up), o solo la base de datos para desarrollar
 └── .github/      CI, releases, plantillas, Dependabot
 ```
 
@@ -20,7 +20,7 @@ anden/
 |---|---|---|
 | `gtfs.statics` | Descarga el GTFS una vez al día (con petición condicional), lo lee en streaming quedándose solo con la ventana de ayer, hoy y mañana, y lo carga con `COPY` en staging y un cambio atómico. También importa el trazado de las líneas, ya simplificado (D-023) | — |
 | `gtfs.realtime` | Lee posiciones, retrasos y avisos cada 30 s, con `If-None-Match` y backoff por feed, y guarda una instantánea inmutable en memoria (D-015) | — |
-| `live` | Une cada instantánea con los horarios (línea, destino, parada, hora prevista y retraso) en un `LiveState` inmutable (D-016). Calcula el recorrido de un viaje y el panel de salidas, con el retraso aplicado a las paradas siguientes (D-017) | `gtfs.*` |
+| `live` | Une cada instantánea con los horarios (línea, destino, parada, hora prevista y retraso) en un `LiveState` inmutable (D-016). Calcula el panel de salidas de una estación, con el retraso que da Renfe para cada tren (D-017) | `gtfs.*` |
 | `punctuality` | Con cada `LiveState` apunta el retraso de cada tren en la parada en la que está, y se queda con la mejor observación (D-027). Agrega por la noche y guarda el detalle 30 días (D-028). Da los agregados de un rango de días por línea, estación, día de la semana y hora, y día a día (D-029) | `live` (y el estado del tren, que viene de `gtfs.realtime`) |
 | `alerts` | Incidencias vigentes por núcleo, parada o línea. Junta los avisos duplicados y les pone nombre de línea y de parada una vez por instantánea (D-018) | `gtfs.*` |
 | `api` | Controladores REST, flujo SSE (`/api/live/stream`) y OpenAPI | todos (solo lectura) |

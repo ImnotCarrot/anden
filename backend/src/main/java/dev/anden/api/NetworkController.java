@@ -34,7 +34,7 @@ class NetworkController {
   List<RouteResponse> routes(
       @Parameter(description = "Prefijo del núcleo, p. ej. 41 (Murcia/Alicante)", example = "41")
           @RequestParam(required = false)
-          @Pattern(regexp = UnknownNucleoException.PATTERN)
+          @Pattern(regexp = NucleoParam.PATTERN)
           String nucleo) {
     requireKnown(nucleo);
     return catalog.routes(nucleo).stream().map(RouteResponse::from).toList();
@@ -45,7 +45,7 @@ class NetworkController {
   List<StopResponse> stops(
       @Parameter(description = "Prefijo del núcleo, p. ej. 10 (Madrid)", example = "10")
           @RequestParam(required = false)
-          @Pattern(regexp = UnknownNucleoException.PATTERN)
+          @Pattern(regexp = NucleoParam.PATTERN)
           String nucleo) {
     requireKnown(nucleo);
     return catalog.stops(nucleo).stream().map(StopResponse::from).toList();
@@ -60,14 +60,14 @@ class NetworkController {
   ShapesResponse shapes(
       @Parameter(description = "Prefijo del núcleo, p. ej. 10 (Madrid)", example = "10")
           @RequestParam(required = false)
-          @Pattern(regexp = UnknownNucleoException.PATTERN)
+          @Pattern(regexp = NucleoParam.PATTERN)
           String nucleo) {
     requireKnown(nucleo);
     return ShapesResponse.from(catalog.shapes(nucleo));
   }
 
   private void requireKnown(String nucleo) {
-    UnknownNucleoException.requireKnown(catalog, nucleo);
+    NucleoParam.requireKnown(catalog, nucleo);
   }
 
   record NucleoResponse(String id, String name, int routes, int stops) {
@@ -95,12 +95,8 @@ class NetworkController {
           r.shortName(),
           r.longName(),
           r.type() == 3 ? "bus" : "rail",
-          hex(r.color()),
-          hex(r.textColor()));
-    }
-
-    private static String hex(String color) {
-      return color == null ? null : "#" + color;
+          LineResponse.hex(r.color()),
+          LineResponse.hex(r.textColor()));
     }
   }
 

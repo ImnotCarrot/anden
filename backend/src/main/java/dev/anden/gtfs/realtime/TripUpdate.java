@@ -21,6 +21,19 @@ public record TripUpdate(
     stops = List.copyOf(stops);
   }
 
+  /** Delay predicted for a stop, else the trip-level delay; null if neither is known. */
+  public Integer delayAt(String stopId) {
+    for (StopTimeUpdate stop : stops) {
+      if (stopId != null && stopId.equals(stop.stopId())) {
+        Integer delay = stop.arrivalDelay() != null ? stop.arrivalDelay() : stop.departureDelay();
+        if (delay != null) {
+          return delay;
+        }
+      }
+    }
+    return delaySeconds;
+  }
+
   /**
    * Prediction for one stop of the trip. Delays are in seconds; times and delays are null when the
    * feed omits them.

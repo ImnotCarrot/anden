@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { lazy, Suspense, type ReactNode } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link } from 'react-router'
 import { nucleosQuery } from '../api/nucleos'
 import {
   punctualityQuery,
@@ -13,6 +13,7 @@ import {
 import { HourHeatmap } from '../components/HourHeatmap'
 import { LineBadge } from '../components/LineBadge'
 import { NucleoSelect } from '../components/NucleoSelect'
+import { UnknownNucleo } from '../components/UnknownNucleo'
 import { DELAY_LEVELS } from '../live/delay'
 import { DEFAULT_NUCLEO } from '../live/nucleo'
 import {
@@ -29,6 +30,7 @@ import {
   rank,
   type Period,
 } from '../punctuality/stats'
+import { useUrlParams } from '../urlParams'
 
 const DailyChart = lazy(() => import('../components/DailyChart'))
 
@@ -37,23 +39,20 @@ const STATIONS_SHOWN = 10
 
 /** Núcleo and period from the URL (`?nucleo=10&dias=30`). */
 function usePunctualityParams() {
-  const [params, setParams] = useSearchParams()
+  const [params, update] = useUrlParams()
   const nucleo = params.get('nucleo') ?? DEFAULT_NUCLEO
   const days = Number(params.get('dias'))
   const period: Period = PERIODS.find((p) => p === days) ?? DEFAULT_PERIOD
-  const update = (next: { nucleo?: string; period?: Period }) => {
-    const n = next.nucleo ?? nucleo
-    const p = next.period ?? period
-    setParams({
-      ...(n === DEFAULT_NUCLEO ? {} : { nucleo: n }),
-      ...(p === DEFAULT_PERIOD ? {} : { dias: String(p) }),
-    })
-  }
-  return { nucleo, period, update }
+  // Defaults are left out of the URL.
+  const setNucleo = (n: string) =>
+    update({ nucleo: n === DEFAULT_NUCLEO ? null : n })
+  const setPeriod = (p: Period) =>
+    update({ dias: p === DEFAULT_PERIOD ? null : String(p) })
+  return { nucleo, period, setNucleo, setPeriod }
 }
 
 export function PunctualityPage() {
-  const { nucleo, period, update } = usePunctualityParams()
+  const { nucleo, period, setNucleo, setPeriod } = usePunctualityParams()
   const nucleos = useQuery(nucleosQuery)
   const known = !nucleos.data || nucleos.data.some((n) => n.id === nucleo)
 
@@ -71,7 +70,7 @@ export function PunctualityPage() {
         <NucleoSelect
           nucleos={nucleos.data ?? []}
           value={nucleo}
-          onChange={(n) => update({ nucleo: n })}
+          onChange={setNucleo}
         />
         <div
           role="group"
@@ -83,7 +82,7 @@ export function PunctualityPage() {
               key={p}
               type="button"
               aria-pressed={p === period}
-              onClick={() => update({ period: p })}
+              onClick={() => setPeriod(p)}
               className={
                 p === period
                   ? 'bg-ink rounded-full px-3.5 py-1 text-sm font-medium text-white'
@@ -98,16 +97,10 @@ export function PunctualityPage() {
       {known ? (
         <Report nucleo={nucleo} period={period} />
       ) : (
-        <p role="alert">
-          No existe el núcleo «{nucleo}».{' '}
-          <button
-            type="button"
-            className="underline"
-            onClick={() => update({ nucleo: DEFAULT_NUCLEO })}
-          >
-            Ver Madrid
-          </button>
-        </p>
+        <UnknownNucleo
+          nucleo={nucleo}
+          onReset={() => setNucleo(DEFAULT_NUCLEO)}
+        />
       )}
       <Method />
     </section>

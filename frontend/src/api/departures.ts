@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query'
 import { getJson } from './client'
 import type { Line } from './live'
 
-/** GET /api/stops/{id}/departures (TripController.DeparturesResponse). */
+/** GET /api/stops/{id}/departures (DepartureController.DeparturesResponse). */
 export interface DeparturesResponse {
   stop: { id: string; name: string }
   generatedAt: string

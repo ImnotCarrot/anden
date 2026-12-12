@@ -144,17 +144,6 @@ class GtfsScheduleImporterIT {
                 """)
             .query(OffsetDateTime.class)
             .single();
-    int seconds =
-        jdbc.sql(
-                """
-                SELECT arrival_secs FROM stop_time
-                WHERE trip_id = '4140L84929C2' AND service_date = '2026-12-07'
-                  AND stop_sequence = 11
-                """)
-            .query(Integer.class)
-            .single();
-
-    assertThat(seconds).isEqualTo(24 * 3600 + 60);
     assertThat(arrival.atZoneSameInstant(MADRID).toLocalDateTime())
         .isEqualTo(LocalDate.of(2026, 12, 8).atTime(0, 1));
   }

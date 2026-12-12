@@ -132,10 +132,7 @@ class GtfsScheduleImporter {
       int trips;
       try (CopyWriter out =
           new CopyWriter(
-              pg,
-              "trip_staging",
-              "trip_id, service_date, route_id, headsign, wheelchair_accessible, block_id,"
-                  + " shape_id")) {
+              pg, "trip_staging", "trip_id, service_date, route_id, headsign, shape_id")) {
         GtfsTable.forEach(
             zip,
             "trips.txt",
@@ -156,8 +153,6 @@ class GtfsScheduleImporter {
                     date,
                     row.required("route_id"),
                     row.get("trip_headsign"),
-                    row.get("wheelchair_accessible"),
-                    row.get("block_id"),
                     row.get("shape_id"));
               }
             });
@@ -169,8 +164,7 @@ class GtfsScheduleImporter {
           new CopyWriter(
               pg,
               "stop_time_staging",
-              "trip_id, service_date, stop_sequence, stop_id, arrival_secs, departure_secs,"
-                  + " arrival_at, departure_at")) {
+              "trip_id, service_date, stop_sequence, stop_id, arrival_at, departure_at")) {
         GtfsTable.forEach(
             zip,
             "stop_times.txt",
@@ -188,8 +182,6 @@ class GtfsScheduleImporter {
                     date,
                     sequence,
                     row.required("stop_id"),
-                    arrival == null ? null : arrival.seconds(),
-                    departure == null ? null : departure.seconds(),
                     arrival == null ? null : arrival.on(date, zone),
                     departure == null ? null : departure.on(date, zone));
               }

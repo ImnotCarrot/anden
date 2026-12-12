@@ -64,8 +64,13 @@ record LiveResponse(
           t.positionAt());
     }
 
+    /** Statuses as readable values (D-014). */
     private static String status(LiveTrain t) {
-      return VehicleResponse.status(t.status());
+      return switch (t.status()) {
+        case STOPPED_AT -> "stopped";
+        case INCOMING_AT -> "incoming";
+        case DEPARTED_FROM -> "departed";
+      };
     }
   }
 

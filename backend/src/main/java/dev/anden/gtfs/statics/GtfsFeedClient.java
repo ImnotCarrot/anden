@@ -1,5 +1,6 @@
 package dev.anden.gtfs.statics;
 
+import dev.anden.config.AndenProperties;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -31,10 +32,12 @@ class GtfsFeedClient {
   private static final String META = "gtfs.properties";
 
   private final GtfsProperties properties;
+  private final String userAgent;
   private final HttpClient http;
 
-  GtfsFeedClient(GtfsProperties properties) {
+  GtfsFeedClient(GtfsProperties properties, AndenProperties anden) {
     this.properties = properties;
+    this.userAgent = anden.userAgent();
     this.http =
         HttpClient.newBuilder()
             .connectTimeout(properties.timeout())
@@ -53,7 +56,7 @@ class GtfsFeedClient {
     HttpRequest.Builder request =
         HttpRequest.newBuilder(properties.url())
             .timeout(properties.timeout())
-            .header("User-Agent", properties.userAgent())
+            .header("User-Agent", userAgent)
             .GET();
     if (haveCopy) {
       if (cached.getProperty("etag") != null) {

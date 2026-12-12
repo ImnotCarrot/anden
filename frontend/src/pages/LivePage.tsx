@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
 import { lazy, Suspense, useState } from 'react'
-import { useSearchParams } from 'react-router'
 import type { LiveResponse } from '../api/live'
 import { nucleosQuery } from '../api/nucleos'
 import { shapesQuery } from '../api/shapes'
@@ -8,15 +7,17 @@ import { stopsQuery } from '../api/stops'
 import { DelayLegend } from '../components/DelayLegend'
 import { NucleoSelect } from '../components/NucleoSelect'
 import { TrainPanel } from '../components/TrainPanel'
+import { UnknownNucleo } from '../components/UnknownNucleo'
 import { boundsOf } from '../live/geo'
 import { DEFAULT_NUCLEO } from '../live/nucleo'
 import { formatTime } from '../live/time'
 import { useLiveTrains, type LiveConnection } from '../live/useLiveTrains'
+import { useUrlParams } from '../urlParams'
 
 const TrainMap = lazy(() => import('../components/TrainMap'))
 
 export function LivePage() {
-  const [params, setParams] = useSearchParams()
+  const [params, update] = useUrlParams()
   const nucleo = params.get('nucleo') ?? DEFAULT_NUCLEO
   const selected = params.get('tren')
   // On a phone the legend takes room from the map: it opens on demand.
@@ -28,28 +29,12 @@ export function LivePage() {
   const { live, connection } = useLiveTrains(nucleo)
   const trains = live?.trains ?? []
 
-  const update = (changes: Record<string, string | null>) =>
-    setParams((current) => {
-      const next = new URLSearchParams(current)
-      for (const [key, value] of Object.entries(changes)) {
-        if (value === null) next.delete(key)
-        else next.set(key, value)
-      }
-      return next
-    })
-
   if (nucleos.data && !nucleos.data.some((n) => n.id === nucleo)) {
     return (
-      <p role="alert">
-        No existe el núcleo «{nucleo}».{' '}
-        <button
-          type="button"
-          className="underline"
-          onClick={() => update({ nucleo: null, tren: null })}
-        >
-          Ver Madrid
-        </button>
-      </p>
+      <UnknownNucleo
+        nucleo={nucleo}
+        onReset={() => update({ nucleo: null, tren: null })}
+      />
     )
   }
 

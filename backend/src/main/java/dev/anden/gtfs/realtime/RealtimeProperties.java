@@ -21,7 +21,6 @@ public record RealtimeProperties(
     @DefaultValue("true") boolean polling,
     @DefaultValue("30s") Duration interval,
     @DefaultValue("5m") Duration maxBackoff,
-    @DefaultValue("anden/0.1 (+https://github.com/ImnotCarrot/anden)") String userAgent,
     @DefaultValue("10s") Duration timeout,
     @DefaultValue("5m") Duration staleAfter) {
 
