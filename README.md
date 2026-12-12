@@ -80,7 +80,7 @@ npm install   # instala el hook que valida los mensajes de commit
 Backend (la API queda en `http://localhost:8080`):
 
 ```bash
-docker compose -f infra/docker-compose.yml up -d db
+docker compose up -d db
 cd backend && ./mvnw spring-boot:run
 ```
 

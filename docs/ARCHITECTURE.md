@@ -8,9 +8,9 @@ anden/
 ├── backend/      Spring Boot 4 (Maven wrapper)
 ├── frontend/     React 19 + TypeScript + Vite, y la imagen que la sirve con Caddy
 ├── e2e/          Playwright y los feeds grabados que sirve WireMock
-├── infra/        docker-compose de desarrollo, E2E y producción
+├── infra/        docker-compose de E2E y producción
 ├── docs/         este documento, fuentes de datos y capturas
-├── compose.yaml  todo en un comando: docker compose up
+├── compose.yaml  todo en un comando (docker compose up), o solo la base de datos para desarrollar
 └── .github/      CI, releases, plantillas, Dependabot
 ```
 
