@@ -19,5 +19,4 @@ public record GtfsProperties(
     @DefaultValue("data/gtfs") Path cacheDir,
     @DefaultValue("0 0 5 * * *") String cron,
     @DefaultValue("true") boolean importOnStartup,
-    @DefaultValue("anden/0.1 (+https://github.com/ImnotCarrot/anden)") String userAgent,
     @DefaultValue("2m") Duration timeout) {}

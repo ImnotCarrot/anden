@@ -43,10 +43,3 @@ management:
         order: down, out-of-service, degraded, up, unknown
         http-mapping:
           degraded: 200
-
-anden:
-  zone-id: Europe/Madrid
-  realtime:
-    base-url: https://gtfsrt.renfe.com/
-    interval: 30s
-    stale-after: 5m

@@ -38,7 +38,11 @@ class RealtimeFeedsTest {
     RealtimeProperties properties = RealtimeFeedClientTest.properties(renfe.baseUrl());
     feeds =
         new RealtimeFeeds(
-            new RealtimeFeedClient(properties), properties, clock, events::add, meters);
+            new RealtimeFeedClient(properties, RealtimeFeedClientTest.ANDEN),
+            properties,
+            clock,
+            events::add,
+            meters);
     for (FeedKind kind : FeedKind.values()) {
       serve(kind);
     }
