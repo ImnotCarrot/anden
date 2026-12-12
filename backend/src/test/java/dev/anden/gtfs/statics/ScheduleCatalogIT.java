@@ -72,6 +72,8 @@ class ScheduleCatalogIT {
   void countsRoutesAndServedStopsPerNucleo() {
     assertThat(catalog.nucleos()).hasSize(15).contains(new Nucleo("41", "Murcia/Alicante", 2, 21));
     assertThat(catalog.nucleo("10")).contains(new Nucleo("10", "Madrid", 0, 0));
+    assertThat(catalog.nucleo("41")).contains(new Nucleo("41", "Murcia/Alicante", 2, 21));
+    assertThat(catalog.nucleo("99")).isEmpty();
   }
 
   @Test
@@ -163,6 +165,8 @@ class ScheduleCatalogIT {
     assertThat(catalog.stop("06006"))
         .hasValueSatisfying(s -> assertThat(s.name()).isEqualTo("Lorca-Sutullena"));
     assertThat(catalog.stop("99999")).isEmpty();
+    assertThat(catalog.routeExists("41T0027C2")).isTrue();
+    assertThat(catalog.routeExists("nope")).isFalse();
   }
 
   @Test

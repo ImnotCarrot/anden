@@ -55,7 +55,7 @@ class AlertController {
           "Estación desconocida",
           "No hay ninguna estación " + stop + " con servicio. Consulta /api/stops.");
     }
-    if (route != null && catalog.routes(null).stream().noneMatch(r -> r.id().equals(route))) {
+    if (route != null && !catalog.routeExists(route)) {
       throw new NotFoundException(
           "Línea desconocida", "No hay ninguna ruta " + route + ". Consulta /api/routes.");
     }

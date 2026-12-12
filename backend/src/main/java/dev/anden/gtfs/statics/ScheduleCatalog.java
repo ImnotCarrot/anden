@@ -28,20 +28,27 @@ public class ScheduleCatalog {
 
   /** All núcleos, with how many routes and served stops each has in the current window. */
   public List<Nucleo> nucleos() {
+    return nucleos(null);
+  }
+
+  public Optional<Nucleo> nucleo(String id) {
+    return nucleos(id).stream().findFirst();
+  }
+
+  /** One núcleo, or all of them when {@code id} is null. */
+  private List<Nucleo> nucleos(String id) {
     return jdbc.sql(
             """
             SELECT n.nucleo_id AS id, n.name,
                    (SELECT count(*) FROM route r WHERE r.nucleo_id = n.nucleo_id) AS routes,
                    (SELECT count(*) FROM stop_nucleo s WHERE s.nucleo_id = n.nucleo_id) AS stops
             FROM nucleo n
+            WHERE CAST(:id AS text) IS NULL OR n.nucleo_id = :id
             ORDER BY n.nucleo_id
             """)
+        .param("id", id)
         .query(Nucleo.class)
         .list();
-  }
-
-  public Optional<Nucleo> nucleo(String id) {
-    return nucleos().stream().filter(n -> n.id().equals(id)).findFirst();
   }
 
   /** Routes of a núcleo, or of every núcleo when {@code nucleoId} is null. */
@@ -59,23 +66,41 @@ public class ScheduleCatalog {
         .list();
   }
 
+  public boolean routeExists(String routeId) {
+    return jdbc.sql("SELECT EXISTS (SELECT 1 FROM route WHERE route_id = :id)")
+        .param("id", routeId)
+        .query(Boolean.class)
+        .single();
+  }
+
   /**
    * Stops served in the current window by a núcleo, or by any núcleo when {@code nucleoId} is null.
    * Each stop lists every núcleo that serves it.
    */
   public List<Stop> stops(String nucleoId) {
+    return stops(nucleoId, null);
+  }
+
+  /** A stop by id, with the núcleos that serve it; empty if it is not served in the window. */
+  public Optional<Stop> stop(String stopId) {
+    return stops(null, stopId).stream().findFirst();
+  }
+
+  private List<Stop> stops(String nucleoId, String stopId) {
     return jdbc.sql(
             """
             SELECT s.stop_id AS id, s.name, s.lat, s.lon, s.wheelchair_boarding,
                    array_agg(sn.nucleo_id ORDER BY sn.nucleo_id) AS nucleos
             FROM stop s
             JOIN stop_nucleo sn USING (stop_id)
-            WHERE CAST(:nucleo AS text) IS NULL
-               OR s.stop_id IN (SELECT stop_id FROM stop_nucleo WHERE nucleo_id = :nucleo)
+            WHERE (CAST(:nucleo AS text) IS NULL
+                   OR s.stop_id IN (SELECT stop_id FROM stop_nucleo WHERE nucleo_id = :nucleo))
+              AND (CAST(:stop AS text) IS NULL OR s.stop_id = :stop)
             GROUP BY s.stop_id
             ORDER BY s.name, s.stop_id
             """)
         .param("nucleo", nucleoId)
+        .param("stop", stopId)
         .query((rs, n) ->
             new Stop(
                 rs.getString("id"),
@@ -206,11 +231,6 @@ public class ScheduleCatalog {
         })
         .list();
     return contexts;
-  }
-
-  /** A stop by id, with the núcleos that serve it; empty if it is not served in the window. */
-  public Optional<Stop> stop(String stopId) {
-    return stops(null).stream().filter(s -> s.id().equals(stopId)).findFirst();
   }
 
   /** Ids of the routes with at least one trip calling at a stop in the current window. */
