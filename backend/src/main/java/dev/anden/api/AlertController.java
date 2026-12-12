@@ -41,7 +41,7 @@ class AlertController {
   AlertsResponse list(
       @Parameter(description = "Prefijo del núcleo, p. ej. 10 (Madrid)", example = "10")
           @RequestParam(required = false)
-          @Pattern(regexp = UnknownNucleoException.PATTERN)
+          @Pattern(regexp = NucleoParam.PATTERN)
           String nucleo,
       @Parameter(description = "stop_id de Renfe", example = "18000")
           @RequestParam(required = false)
@@ -49,11 +49,9 @@ class AlertController {
       @Parameter(description = "route_id de Renfe", example = "10T0017C5")
           @RequestParam(required = false)
           String route) {
-    UnknownNucleoException.requireKnown(catalog, nucleo);
+    NucleoParam.requireKnown(catalog, nucleo);
     if (stop != null && catalog.stop(stop).isEmpty()) {
-      throw new NotFoundException(
-          "Estación desconocida",
-          "No hay ninguna estación " + stop + " con servicio. Consulta /api/stops.");
+      throw NotFoundException.unknownStop(stop);
     }
     if (route != null && !catalog.routeExists(route)) {
       throw new NotFoundException(

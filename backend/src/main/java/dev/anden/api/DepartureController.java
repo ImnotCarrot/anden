@@ -44,12 +44,7 @@ class DepartureController {
           @Max(50)
           int limit) {
     ScheduleCatalog.Stop stop =
-        catalog
-            .stop(id)
-            .orElseThrow(() ->
-                new NotFoundException(
-                    "Estación desconocida",
-                    "No hay ninguna estación " + id + " con servicio. Consulta /api/stops."));
+        catalog.stop(id).orElseThrow(() -> NotFoundException.unknownStop(id));
     return new DeparturesResponse(
         new StopRef(stop.id(), stop.name()),
         clock.instant(),

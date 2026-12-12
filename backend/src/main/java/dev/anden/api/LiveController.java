@@ -33,9 +33,9 @@ class LiveController {
   LiveResponse now(
       @Parameter(description = "Prefijo del núcleo, p. ej. 10 (Madrid)", example = "10")
           @RequestParam(required = false)
-          @Pattern(regexp = UnknownNucleoException.PATTERN)
+          @Pattern(regexp = NucleoParam.PATTERN)
           String nucleo) {
-    UnknownNucleoException.requireKnown(catalog, nucleo);
+    NucleoParam.requireKnown(catalog, nucleo);
     return LiveResponse.from(live.current(), nucleo);
   }
 
@@ -48,9 +48,9 @@ class LiveController {
   SseEmitter stream(
       @Parameter(description = "Prefijo del núcleo, p. ej. 10 (Madrid)", example = "10")
           @RequestParam(required = false)
-          @Pattern(regexp = UnknownNucleoException.PATTERN)
+          @Pattern(regexp = NucleoParam.PATTERN)
           String nucleo) {
-    UnknownNucleoException.requireKnown(catalog, nucleo);
+    NucleoParam.requireKnown(catalog, nucleo);
     return streams.subscribe(nucleo);
   }
 }
