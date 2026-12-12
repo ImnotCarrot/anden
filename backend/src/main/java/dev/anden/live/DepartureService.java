@@ -49,7 +49,7 @@ public class DepartureService {
         catalog.departures(stopId, now.minus(LOOK_BACK), now.plus(LOOK_AHEAD))) {
       TripUpdate update = snapshot.tripUpdates().get(d.tripId());
       boolean canceled = update != null && update.canceled();
-      Integer delay = canceled ? null : delayAt(stopId, update);
+      Integer delay = canceled || update == null ? null : update.delayAt(stopId);
       Instant expected = delay == null ? d.departureAt() : d.departureAt().plusSeconds(delay);
       Instant relevant = canceled ? d.departureAt() : expected;
       if (relevant.isBefore(now)) {
@@ -74,21 +74,5 @@ public class DepartureService {
     departures.sort(
         Comparator.comparing(Departure::expectedAt).thenComparing(Departure::scheduledAt));
     return departures.size() > limit ? departures.subList(0, limit) : departures;
-  }
-
-  /** Delay predicted for this stop, or the trip-level delay. */
-  private static Integer delayAt(String stopId, TripUpdate update) {
-    if (update == null) {
-      return null;
-    }
-    for (TripUpdate.StopTimeUpdate stop : update.stops()) {
-      if (stopId.equals(stop.stopId())) {
-        Integer delay = stop.arrivalDelay() != null ? stop.arrivalDelay() : stop.departureDelay();
-        if (delay != null) {
-          return delay;
-        }
-      }
-    }
-    return update.delaySeconds();
   }
 }

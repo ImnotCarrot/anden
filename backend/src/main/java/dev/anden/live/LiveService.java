@@ -89,7 +89,7 @@ public class LiveService {
               ? context.departureAt()
               : context.arrivalAt();
     }
-    Integer delay = delay(v, update);
+    Integer delay = update == null ? null : update.delayAt(v.stopId());
     return new LiveTrain(
         v.tripId(),
         context != null ? context.nucleoId() : nucleoOf(v.tripId()),
@@ -112,22 +112,6 @@ public class LiveService {
         v.timestamp(),
         context != null ? context.serviceDate() : null,
         context != null ? context.stopSequence() : null);
-  }
-
-  /** The prediction for the train's own stop if there is one, else the trip-level delay. */
-  private static Integer delay(VehiclePosition v, TripUpdate update) {
-    if (update == null) {
-      return null;
-    }
-    for (TripUpdate.StopTimeUpdate stop : update.stops()) {
-      if (stop.stopId() != null && stop.stopId().equals(v.stopId())) {
-        Integer delay = stop.arrivalDelay() != null ? stop.arrivalDelay() : stop.departureDelay();
-        if (delay != null) {
-          return delay;
-        }
-      }
-    }
-    return update.delaySeconds();
   }
 
   /** Renfe's trip ids start with the núcleo, like route ids (see docs/DATA_SOURCES.md). */
