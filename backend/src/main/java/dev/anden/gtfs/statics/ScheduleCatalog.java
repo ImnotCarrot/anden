@@ -213,70 +213,6 @@ public class ScheduleCatalog {
     return stops(null).stream().filter(s -> s.id().equals(stopId)).findFirst();
   }
 
-  /**
-   * A trip and all its stops in order. When the id exists on several service dates, the one closest
-   * to {@code today} is returned.
-   */
-  public Optional<TripSchedule> trip(String tripId, LocalDate today) {
-    List<TripRow> rows =
-        jdbc.sql(
-                """
-                WITH t AS (
-                  SELECT trip_id, service_date, route_id, headsign FROM trip
-                  WHERE trip_id = :trip
-                  ORDER BY abs(service_date - CAST(:today AS date)) LIMIT 1
-                )
-                SELECT t.trip_id, t.service_date, r.route_id, r.nucleo_id, r.short_name, r.color,
-                       r.text_color, t.headsign, st.stop_sequence, st.stop_id, s.name,
-                       st.arrival_at, st.departure_at
-                FROM t
-                JOIN route r USING (route_id)
-                JOIN stop_time st ON st.trip_id = t.trip_id AND st.service_date = t.service_date
-                JOIN stop s ON s.stop_id = st.stop_id
-                ORDER BY st.stop_sequence
-                """)
-            .param("trip", tripId)
-            .param("today", today)
-            .query((rs, n) ->
-                new TripRow(
-                    new TripSchedule(
-                        rs.getString("trip_id"),
-                        rs.getObject("service_date", LocalDate.class),
-                        rs.getString("route_id"),
-                        rs.getString("nucleo_id"),
-                        rs.getString("short_name"),
-                        rs.getString("color"),
-                        rs.getString("text_color"),
-                        rs.getString("headsign"),
-                        List.of()),
-                    new ScheduledStop(
-                        rs.getInt("stop_sequence"),
-                        rs.getString("stop_id"),
-                        rs.getString("name"),
-                        instant(rs.getObject("arrival_at", OffsetDateTime.class)),
-                        instant(rs.getObject("departure_at", OffsetDateTime.class)))))
-            .list();
-    if (rows.isEmpty()) {
-      return Optional.empty();
-    }
-    TripSchedule h = rows.getFirst().trip();
-    List<ScheduledStop> stops = rows.stream().map(TripRow::stop).toList();
-    return Optional.of(
-        new TripSchedule(
-            h.tripId(),
-            h.serviceDate(),
-            h.routeId(),
-            h.nucleoId(),
-            h.line(),
-            h.color(),
-            h.textColor(),
-            h.destination() != null ? h.destination() : stops.getLast().name(),
-            stops));
-  }
-
-  /** One row of {@link #trip}: the trip columns repeat on every stop. */
-  private record TripRow(TripSchedule trip, ScheduledStop stop) {}
-
   /** Ids of the routes with at least one trip calling at a stop in the current window. */
   public Set<String> routeIdsAt(String stopId) {
     return Set.copyOf(
@@ -337,29 +273,6 @@ public class ScheduleCatalog {
   private static Instant instant(OffsetDateTime value) {
     return value == null ? null : value.toInstant();
   }
-
-  /**
-   * @param destination headsign, or the name of the last stop
-   * @param stops in stop sequence order
-   */
-  public record TripSchedule(
-      String tripId,
-      LocalDate serviceDate,
-      String routeId,
-      String nucleoId,
-      String line,
-      String color,
-      String textColor,
-      String destination,
-      List<ScheduledStop> stops) {
-
-    public TripSchedule {
-      stops = List.copyOf(stops);
-    }
-  }
-
-  public record ScheduledStop(
-      int sequence, String stopId, String name, Instant arrivalAt, Instant departureAt) {}
 
   /**
    * @param sequence stop sequence of the departure stop within the trip
