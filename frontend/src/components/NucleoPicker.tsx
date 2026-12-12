@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { nucleosQuery } from '../api/nucleos'
 import { useNucleoParam } from '../live/nucleo'
 import { NucleoSelect } from './NucleoSelect'
+import { UnknownNucleo } from './UnknownNucleo'
 
 /**
  * Núcleo selector for pages that only depend on the núcleo. Renders the page
@@ -17,18 +18,7 @@ export function NucleoPicker({
   const nucleos = useQuery(nucleosQuery)
 
   if (nucleos.data && !nucleos.data.some((n) => n.id === nucleo)) {
-    return (
-      <p role="alert">
-        No existe el núcleo «{nucleo}».{' '}
-        <button
-          type="button"
-          className="underline"
-          onClick={() => setNucleo(null)}
-        >
-          Ver Madrid
-        </button>
-      </p>
-    )
+    return <UnknownNucleo nucleo={nucleo} onReset={() => setNucleo(null)} />
   }
   return (
     <>
